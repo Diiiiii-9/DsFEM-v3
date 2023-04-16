@@ -2,6 +2,7 @@
 #define HEADER_H
 
 #include <QVector>
+#include <QChartView>
 
 struct Point {
     int x, y;
@@ -11,6 +12,24 @@ struct line {
     Point p1, p2;
 };
 
+class ChartView : public QChartView {
+public:
+    ChartView(QWidget* parent = nullptr) : QChartView(parent) {}
 
+//protected:
+    void mousePressEvent(QMouseEvent* event) override {
+        // Handle the mouse press event here
+        // ...
+        QChartView::mousePressEvent(event); // Call the base implementation
+    }
+
+    void mouseMoveEvent(QMouseEvent* event) override {
+        QChartView::mouseMoveEvent(event);
+    }
+
+    void mouseReleaseEvent(QMouseEvent* event) override {
+        QChartView::mouseReleaseEvent(event);
+    }
+};
 
 #endif // HEADER_H

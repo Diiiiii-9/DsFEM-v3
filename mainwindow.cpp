@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
     // 连接 MainWindow发出的changeCurrentShape信号与 paintWidget的setCurrentShape槽
     connect(this, SIGNAL(changeCurrentShape(Shape::Code)), paintWidget, SLOT(setCurrentShape(Shape::Code)));
     // 连接 MainWindow发出的changeBoundCondition信号与 bound的setCurrentBound槽
-    connect(this, SIGNAL(changeBoundCondition(Bound::Code)), bound, SLOT(setCurrentBound(Bound::Code)));
+    connect(this, SIGNAL(changeBoundCondition(int)), bound, SLOT(setCurrentBound(int)));
 }
 
 MainWindow::~MainWindow()
@@ -136,7 +136,7 @@ void MainWindow::on_toolButton_Circle_clicked()
 
 void MainWindow::on_toolButton_Line_clicked()
 {
-        emit changeCurrentShape(Shape::Line);
+    emit changeCurrentShape(Shape::Line);
 }
 
 
@@ -741,151 +741,6 @@ void MainWindow::writeToMeshFile()
 //********************************* Mesh data *************************************
 
 
-
-std::tuple<QVector<QPointF>, Boundaries, std::map<int, Edges>, Edges, Triangles> MainWindow::read_meshdata(QString mesh_file, bool read_front)
-{
-//    /*
-//    Function to read the raw mesh data
-//    */
-//    QVector<QPointF> nodes;
-//    Boundaries boundaries;
-//    std::map<int, Edges> bdry_marker;
-//    Edges front_edges;
-//    Triangles tris;
-
-//    QFile file(mesh_file);
-//    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
-//        return std::make_tuple(nodes, boundaries, bdry_marker, front_edges, tris);
-
-//    QTextStream in(&file);
-//    QString line;
-
-//    // Filter out comments
-//    while (!in.atEnd()) {
-//        line = in.readLine();
-//        QStringList parts = line.split(' ');
-//        QString identifier = parts.at(0);
-//        if (identifier == ">")
-//            continue;
-
-//        if (identifier == "POINTS") {
-//            int n_nodes = parts.at(1).toInt();
-//            nodes.resize(n_nodes);
-//            for (int i = 0; i < n_nodes; i++) {
-//                line = in.readLine();
-//                QStringList node_parts = line.split('\t');
-//                double x = node_parts.at(1).toDouble();
-//                double y = node_parts.at(2).toDouble();
-//                nodes[i] = QPointF(x, y);
-//            }
-//        } else if (identifier == "BOUNDARY") {
-//            int boundary = parts.at(1).toInt();
-//            int n_bdry_edges = parts.at(2).toInt();
-//            Edges edges;
-//            boundaries[boundary] = edges;
-//            for (int i = 0; i < n_bdry_edges; i++) {
-//                line = in.readLine();
-//                QStringList edge_parts = line.split('\t');
-//                int node1 = edge_parts.at(1).toInt();
-//                int node2 = edge_parts.at(2).toInt();
-//                int marker = edge_parts.at(3).toInt();
-//                edges.push_back(std::make_pair(node1, node2));
-//                if (bdry_marker.find(marker) != bdry_marker.end())
-//                    bdry_marker[marker].push_back(std::make_pair(node1, node2));
-//                else
-//                    bdry_marker[marker] = Edges{std::make_pair(node1, node2)};
-//            }
-//        } else if (identifier == "FRONT_EDGES" && read_front) {
-//            int n_front_edges = parts.at(1).toInt();
-//            front_edges.resize(n_front_edges);
-//            for (int i = 0; i < n_front_edges; i++) {
-//                line = in.readLine();
-//                QStringList edge_parts = line.split('\t');
-//                int node1 = edge_parts.at(1).toInt();
-//                int node2 = edge_parts.at(2).toInt();
-//                front_edges[i] = std::make_pair(node1, node2);
-//            }
-//        } else if (identifier == "TRIANGLES") {
-//            int n_tris = parts.at(1).toInt();
-//            tris.resize(n_tris);
-//            for (int i = 0; i < n_tris; i++) {
-//                line = in.readLine();
-//                QStringList tri_parts = line.split('\t');
-//                int node1 = tri_parts.at(1).toInt();
-//                int node2 = tri_parts.at(2).toInt();
-//                int node3 = tri_parts.at(3).toInt();
-//                tris[i] = std::make_tuple(node1,node2,node3);
-//            }
-//        }
-
-//    }
-
-
-//    int i_plts = 0;
-//    for (int step = tris.size(); step > int(tris.size() - 1 - i_plts); step--) {
-//        QWidget* widget = ui->widget_mesh;
-//        QVBoxLayout* layout = new QVBoxLayout(widget);
-//        QGraphicsScene* scene = new QGraphicsScene(widget);
-//        QGraphicsView* view = new QGraphicsView(widget);
-//        view->setScene(scene);
-//        view->setRenderHint(QPainter::Antialiasing);
-//        view->setFixedSize(800, 400);
-//        layout->addWidget(view);
-//        widget->setLayout(layout);
-
-//        if (step == int(tris.size())) {
-//            for (auto e : front_edges) {
-//                QPen pen(Qt::red);
-//                pen.setWidth(1);
-//                QLineF line(nodes.at(e.first), nodes.at(e.second));
-//                scene->addLine(line, pen);
-//            }
-//        }
-
-
-//        QList<QPolygonF> tri_polygons;
-//        for (int i_tri = 0; i_tri < int(tris.size()); ++i_tri) {
-//            const Triangle tri = tris[i_tri];
-//            QPolygonF tri_polygon;
-//            tri_polygon.append(nodes.at(get<0>(tri)));
-//            tri_polygon.append(nodes.at(get<1>(tri)));
-//            tri_polygon.append(nodes.at(get<2>(tri)));
-
-//            tri_polygons << tri_polygon;
-
-//            QBrush TRI_BRUSH(Qt::blue);
-//            QPen TRI_PEN(Qt::blue);
-//            scene->addPolygon(tri_polygon, TRI_PEN, TRI_BRUSH);
-//        }
-
-//        view->fitInView(scene->itemsBoundingRect(), Qt::KeepAspectRatio);
-//        view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-//        view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-
-//        QString export_path = "out";
-
-//        QString fig_path;
-//        if (i_plts > 0) {
-//            fig_path = export_path + "_" + QString::number(tris.size() - step);
-//        }
-//        else {
-//            fig_path = export_path;
-//        }
-
-//        if (!fig_path.endsWith(".png")) {
-//            fig_path += ".png";
-//        }
-
-//        qDebug() << "Exporting" << fig_path;
-//        widget->grab().save(fig_path, "PNG", 280);
-//        qDebug() << "Done";
-//        delete widget;
-//    }
-
-
-}
-
-
 //********************************* Mesh data *************************************
 
 
@@ -906,12 +761,12 @@ void MainWindow::on_pushButton_runMesh_clicked()
 
     // use script to show picture
 
-    QProcess *process = new QProcess(this);
+//    QProcess *process = new QProcess(this);
 
-    QStringList args;
-    args << "mesh_outpy.txt" << "meshplot.png";
-    QString scriptPath = QDir::currentPath() + "/plot_mesh.py";
-    int reply = process->execute("python", QStringList() << scriptPath << args);
+//    QStringList args;
+//    args << "mesh_outpy.txt" << "meshplot.png";
+//    QString scriptPath = QDir::currentPath() + "/plot_mesh.py";
+//    int reply = process->execute("python", QStringList() << scriptPath << args);
 //    args << scriptPath <<"mesh_outpy.txt" << "meshplot.png";
 //    process->start("python", args);
 //********************************************************************
@@ -922,29 +777,30 @@ void MainWindow::on_pushButton_runMesh_clicked()
 //    process->start("C:\\Users\\Diiiiii\\AppData\\Local\\Programs\\Python\\Python310\\python.exe", args);
 //    int reply = process->execute(string);
 
-    if (!process->waitForFinished()) {
-        // Handle error
-        qDebug() << "error with process picture";
-    }
+//    if (!process->waitForFinished()) {
+//        // Handle error
+//        qDebug() << "error with process picture";
+//    }
 
-    QByteArray outputData = process->readAllStandardOutput();
-    qDebug() << outputData; // Print the output data to the console
+//    QByteArray outputData = process->readAllStandardOutput();
+//    qDebug() << outputData; // Print the output data to the console
 
-    // Create a new ResizablePixmapLabel and set the pixmap
-    ResizablePixmapLabel *label = new ResizablePixmapLabel(this);
-    QPixmap pixmap("meshplot.png");
-    label->setPixmap(pixmap);
+//    // Create a new ResizablePixmapLabel and set the pixmap
+//    ResizablePixmapLabel *label = new ResizablePixmapLabel(this);
+//    QPixmap pixmap("meshplot.png");
+//    label->setPixmap(pixmap);
 
     // Add the label to the layout
-    ui->horizontalLayout_mesh->addWidget(label);
+//    ui->horizontalLayout_mesh->addWidget(label);
 
     //label->show();
 
     // show nodes and lines on Job widget
     QString out_filename = "mesh_output.txt";
 
-    QChartView *view = bound->meshPlot(out_filename);
+    ChartView *view = bound->meshPlot(out_filename);
 
+    ui->horizontalLayout_mesh->addWidget(view);
     ui->horizontalLayout_job->addWidget(view);
 
 
@@ -957,45 +813,50 @@ void MainWindow::on_pushButton_runMesh_clicked()
 
 void MainWindow::on_toolButton_fix_clicked()
 {
-    emit changeBoundCondition(Bound::FixedConstraints);
+    boundFlag = 1;
+    emit changeBoundCondition(boundFlag);
 }
 
 
 void MainWindow::on_toolButton_UpDown_clicked()
 {
-    emit changeBoundCondition(Bound::VerticalConstraint);
+    boundFlag = 2;
+    emit changeBoundCondition(boundFlag);
 }
 
 
 void MainWindow::on_toolButton_LeftRight_clicked()
 {
-    emit changeBoundCondition(Bound::HorizonConstraint);
+    boundFlag = 3;
+    emit changeBoundCondition(boundFlag);
 }
 
 void MainWindow::on_pushButton_point_clicked()
 {
-    emit changeBoundCondition(Bound::PointForce);
+    boundFlag = 4;
+    emit changeBoundCondition(boundFlag);
 }
 
 
 void MainWindow::on_pushButton_distribute_clicked()
 {
-    emit changeBoundCondition(Bound::DistributedForce);
+    boundFlag = 5;
+    emit changeBoundCondition(boundFlag);
 }
 
 
 void MainWindow::on_tabWidget_currentChanged(int index)
 {
-    QMessageBox msgBox;
-    msgBox.setIcon(QMessageBox::Warning);
-    msgBox.setText("Are you sure you want to switch tabs?");
-    msgBox.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
-    msgBox.setDefaultButton(QMessageBox::Cancel);
-    int reply = msgBox.exec();
-    if (reply == QMessageBox::Cancel) {
-        ui->tabWidget->setCurrentIndex(this->previousIndex);
-    } else {
-        this->previousIndex = index;
-    }
+//    QMessageBox msgBox;
+//    msgBox.setIcon(QMessageBox::Warning);
+//    msgBox.setText("Are you sure you want to switch tabs?");
+//    msgBox.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
+//    msgBox.setDefaultButton(QMessageBox::Cancel);
+//    int reply = msgBox.exec();
+//    if (reply == QMessageBox::Cancel) {
+//        ui->tabWidget->setCurrentIndex(this->previousIndex);
+//    } else {
+//        this->previousIndex = index;
+//    }
 }
 

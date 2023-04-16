@@ -4,41 +4,16 @@
 
 #include <QString>
 #include <QtCharts>
+#include <header.h>
 
 typedef QHash<QXYSeries::PointConfiguration, QVariant> PointConfigurations;
 
 // Define the hash function for QPointF
-struct QPointFHash {
-    size_t operator()(const QPointF& p) const {
-        return qHash(QPair<qreal, qreal>(p.x(), p.y()));
-    }
-};
-
-
-class Bound : public QObject
-{
-    Q_OBJECT
-
-public:
-
-    enum Code {
-        HorizonConstraint,
-        VerticalConstraint,
-        FixedConstraints,
-        PointForce,
-        DistributedForce
-    };
-
-    QString currentBoundCondition;
-
-    explicit Bound(QObject *parent = 0);
-
-    void virtual writeBound(float x, float y) const = 0;
-
-protected:
-
-};
-
+//struct QPointFHash {
+//    size_t operator()(const QPointF& p) const {
+//        return qHash(QPair<qreal, qreal>(p.x(), p.y()));
+//    }
+//};
 
 
 class BoundCondition : public QObject
@@ -47,69 +22,74 @@ class BoundCondition : public QObject
     Q_OBJECT
 
 private:
-    Bound::Code currentBoundCondition;
-
+    int boundFlag = 0;
+    ChartView* view = new ChartView();
     QScatterSeries* nodeSeries;
     QMetaObject::Connection m_selectInitialPointConnection;
     int m_selectedPointIndex = -1;
     PointConfigurations m_selectedPointConfig;
-
+    // Create a rubber band object for selecting
+    QRubberBand *rubberBand = new QRubberBand(QRubberBand::Rectangle, view);
+    QPointF selectionStartPoint;
+    void mousePress(QMouseEvent *event);
+    void mouseMove(QMouseEvent *event);
+    void mouseRelease(QMouseEvent *event);
+    QVector<QLineSeries*> lineVector;
 
 public slots:
-    void setCurrentBound(Bound::Code s) {
-        if(s != currentBoundCondition)
-            currentBoundCondition = s;
+    void setCurrentBound(int s) {
+        boundFlag = s;
     }
-
 
 public:
 
     BoundCondition();
-    QChartView *meshPlot(QString filename);
+    ChartView *meshPlot(QString filename);
 };
 
 
 
 
-class HorizonConstraint : public Bound
+
+class HorizonConstraint
 {
 
 public:
     HorizonConstraint(QObject *parent = 0);
-    void writeBound(float x, float y) const;
-    QColor color = Qt::blue;
+    void writeBound(int index) const;
+//    QColor color = Qt::blue;
 };
 
-class VerticalConstraint : public Bound
+class VerticalConstraint
 {
 public:
     VerticalConstraint(QObject *parent = 0);
-    void writeBound(float x, float y) const;
-    QColor color = Qt::red;
+    void writeBound(int index) const;
+//    QColor color = Qt::red;
 };
 
-class FixedConstraints : public Bound
+class FixedConstraints
 {
 public:
     FixedConstraints(QObject *parent = 0);
-    void writeBound(float x, float y) const;
-    QColor color = Qt::green;
+    void writeBound(int index) const;
+//    QColor color = Qt::green;
 };
 
-class PointForce : public Bound
+class PointForce
 {
 public:
     PointForce(QObject *parent = 0);
-    void writeBound(float x, float y) const;
-    QColor color = Qt::cyan;
+    void writeBound(int index) const;
+//    QColor color = Qt::cyan;
 };
 
-class DistributedForce : public Bound
+class DistributedForce
 {
 
 public:
     DistributedForce(QObject *parent = 0);
-    QColor color = Qt::cyan;
+//    QColor color = Qt::cyan;
 
 };
 

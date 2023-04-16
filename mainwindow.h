@@ -34,7 +34,7 @@ public:
 
 signals:
     void changeCurrentShape(Shape::Code newShape);
-    void changeBoundCondition(Bound::Code newBound);
+    void changeBoundCondition(int boundFlag);
 
 private slots:
     void on_pushButton_Material_clicked();
@@ -68,16 +68,6 @@ private slots:
     void on_tabWidget_currentChanged(int index);
 
 private:
-    const QMap<QString, QVariant> TRI_PATCH = {
-        {"edgecolors", QList<QVariant>{"k"}},
-        {"linewidths", 0.9},
-        {"facecolors", QList<QVariant>{"w"}},
-        {"joinstyle", "round"},
-        {"capstyle", "round"},
-        {"alpha", 1.0},
-        {"cmap", "coolwarm"}
-    };
-
 
     Ui::MainWindow *ui;
     PaintWidget *paintWidget;
@@ -92,8 +82,14 @@ private:
     bool isPointOnLine(Point start, Point end, Point point);
     void writeToMeshFile();
     void mouseMoveEvent(QMouseEvent *event);
-    std::tuple<QVector<QPointF>, Boundaries, std::map<int, Edges>, Edges, Triangles> read_meshdata(QString mesh_file, bool read_front = false);
-
+    /**
+     * 1----Fix
+     * 2----Vertical
+     * 3----Horizon
+     * 4----Point Force
+     * 5----Distributed Force
+    */
+    int boundFlag = 0;
 };
 
 

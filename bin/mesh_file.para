@@ -1,12 +1,12 @@
-Global element size: 15
+Global element size: 20
 Number of quadtree elements: 50
 Mesh bounding box: -10.0, -10.0, 1000.0, 1000.0
 
 Define nodes:
-111, 69
-111, 248
-207, 248
-207, 69
+30, 56
+30, 227
+231, 227
+231, 56
 End nodes
 
 Define exterior boundary: 1
