@@ -4,6 +4,8 @@
 #include <QVector>
 #include <QChartView>
 
+
+
 struct Point {
     int x, y;
 };

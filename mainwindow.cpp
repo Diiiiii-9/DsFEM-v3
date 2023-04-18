@@ -402,6 +402,10 @@ void MainWindow::on_pushButton_runModel_clicked()
 
     }
 
+    int currentIndex = ui->tabWidget->currentIndex();
+    int nextIndex = (currentIndex + 1) % ui->tabWidget->count(); // Wrap around if at the end
+    ui->tabWidget->setCurrentIndex(nextIndex);
+
 }
 
 
@@ -800,8 +804,11 @@ void MainWindow::on_pushButton_runMesh_clicked()
 
     ChartView *view = bound->meshPlot(out_filename);
     this->installEventFilter(bound);
-    ui->horizontalLayout_mesh->addWidget(view);
     ui->horizontalLayout_job->addWidget(view);
+
+    int currentIndex = ui->tabWidget->currentIndex();
+    int nextIndex = (currentIndex + 1) % ui->tabWidget->count(); // Wrap around if at the end
+    ui->tabWidget->setCurrentIndex(nextIndex);
 }
 
 
@@ -854,5 +861,38 @@ void MainWindow::on_tabWidget_currentChanged(int index)
 //    } else {
 //        this->previousIndex = index;
 //    }
+}
+
+void MainWindow::writeMaterial(QString inFile)
+{
+    QFile file(inFile);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+        qWarning() << "Failed to open file for writing:" << inFile;
+        return;
+    }
+
+    QTextStream out(&file);
+
+    out << this->poisson << " " << this->e_modulus << "\r\n";
+
+    file.close();
+}
+
+
+void MainWindow::on_pushButton_job_clicked()
+{
+    QString inFile = "inJob.txt";
+
+    // write material
+    this->writeMaterial(inFile);
+    // write bound condition [force and constraint]
+    bound->writeToFile(inFile);
+
+
+
+    int currentIndex = ui->tabWidget->currentIndex();
+    int nextIndex = (currentIndex + 1) % ui->tabWidget->count(); // Wrap around if at the end
+    ui->tabWidget->setCurrentIndex(nextIndex);
+
 }
 

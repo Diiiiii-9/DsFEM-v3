@@ -8,8 +8,8 @@ CONFIG += c++17
 # In order to do so, uncomment the following line.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
-INCLUDEPATH += D:/Eigen
-#INCLUDEPATH += D:/Source_Code/eigen
+# INCLUDEPATH += D:/Eigen
+INCLUDEPATH += D:/Source_Code/eigen
 
 SOURCES += \
     Job/boundcondition.cpp \

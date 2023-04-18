@@ -5,10 +5,22 @@
 #include <QGraphicsView>
 #include <QRect>
 
+struct PConstraint {
+    int index;
+    int type;
+};
 
-QVector<QString> _constraints;
-QVector<QString> _force;
+struct PForce {
+    int index;
+    float force_x;
+    float force_y;
+};
+// Define the map to hold the elements
+std::map<int, PForce> pointForceMap;
+std::map<int, PConstraint> pointConstMap;
 
+//极小值
+#define epsilon 1e-6
 
 BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
 {
@@ -96,7 +108,7 @@ bool BoundCondition::eventFilter(QObject* obj, QEvent* event)
 
     if (event->type() == QEvent::MouseButtonPress)
     {
-        qDebug() << "MouseButtonPress";
+//        qDebug() << "MouseButtonPress";
         QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
 
         if (mouseEvent->button() == Qt::LeftButton)
@@ -125,7 +137,7 @@ bool BoundCondition::eventFilter(QObject* obj, QEvent* event)
     }
     else if (event->type() == QEvent::MouseButtonRelease)
     {
-        qDebug() << "MouseButtonRelease";
+//        qDebug() << "MouseButtonRelease";
         QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
 
         if (mouseEvent->button() == Qt::LeftButton)
@@ -135,44 +147,79 @@ bool BoundCondition::eventFilter(QObject* obj, QEvent* event)
             selectionEndPoint = view->mapFromGlobal(mouseEvent->globalPosition());
             rubberBand->hide();
 
-            qDebug() << selectionEndPoint;
+//            qDebug() << selectionEndPoint;
+
+            // If the mode is not distribute force
+            if(boundFlag != 5)
+                return true;
+
 
             // Determine selection rectangle
-//            QRect selectionRect = QRect(selectionStartPoint.toPoint(), selectionEndPoint.toPoint()).normalized();
+            QChart* chart = view->chart(); // Get a pointer to the QChart object displayed in the QChartView
+            QRect selectionRect = QRect(chart->mapToValue(selectionStartPoint).toPoint(), chart->mapToValue(selectionEndPoint).toPoint()).normalized();
 
-//            // Iterate over all lines and check if they are contained within the selection rectangle
-//            for (QLineSeries* lineSeries : lineVector)
-//            {
-//                QVector<QPointF> points = lineSeries->points();
+//            qDebug() << selectionRect;
 
-//                // make sure there're 4 point every circle. [0-1-2-0]
-//                assert(points.size() == 4);
+            QSet<QPair<int, int>> processedLines; // Keep track of the processed lines
 
-//                for (int i = 0; i < points.size(); ++i) {
-//                    int index1 = i;
-//                    int index2 = (i + 1) % points.size();
 
-//                    QPointF p1 = points[index1];
-//                    QPointF p2 = points[index2];
+            ForceDialog forceDialog;
+            forceDialog.setModal(true);
+            int reply = forceDialog.exec();
 
-//                    int i1 = nodeSeries->points().indexOf(p1);
-//                    int i2 = nodeSeries->points().indexOf(p2);
+            if(reply != 1)
+            {
+                qDebug() << "error with void PointForce::writeBound(float x, float y) const";
+                return true;
+            }
 
-//                    if (selectionRect.contains(p1.toPoint()) && selectionRect.contains(p2.toPoint()))
-//                    {
-//                        // The line is completely contained within the selection rectangle
-//                        qreal length = QLineF(p1, p2).length();
-//                        qDebug() << "Selected line with length:" << length << " and endpoint indices:" << i1 << i2;
-//                    }
 
-//                }
+            // Iterate over all lines and check if they are contained within the selection rectangle
+            for (QLineSeries* lineSeries : lineVector)
+            {
+                QVector<QPointF> points = lineSeries->points();
 
-//            }
+                // make sure there're 4 point every circle. [0-1-2-0]
+                assert(points.size() == 4);
 
+                for (int i = 0; i < points.size(); ++i) {
+                    int index1 = i;
+                    int index2 = (i + 1) % points.size();
+
+                    QPointF p1 = points[index1];
+                    QPointF p2 = points[index2];
+
+                    int i1 = nodeSeries->points().indexOf(p1);
+                    int i2 = nodeSeries->points().indexOf(p2);
+
+                    if (selectionRect.contains(p1.toPoint()) && selectionRect.contains(p2.toPoint()))
+                    {
+
+                        // The line is completely contained within the selection rectangle
+                        qreal length = QLineF(p1, p2).length();
+
+                        if(abs(length) > epsilon)
+                        {
+                            // Check if the line has already been processed
+                            QPair<int, int> lineIndices(qMin(i1, i2), qMax(i1, i2));
+
+                            if (!processedLines.contains(lineIndices)) {
+                                processedLines.insert(lineIndices);
+                                qDebug() << "Selected line with length:" << length << " and endpoint indices:" << i1 << i2;
+                                DistributedForce *newBound = new DistributedForce();
+
+                                float force_x = forceDialog.getForce_x() * length / 2;
+                                float force_y = forceDialog.getForce_y() * length / 2;
+
+                                newBound->writeBound(i1, i2, force_x, force_y);
+                            }
+                        }
+                    }
+                }
+            }
             return true;
         }
     }
-
     return QObject::eventFilter(obj, event);
 }
 
@@ -211,8 +258,7 @@ ChartView *BoundCondition::meshPlot(QString filename)
         return NULL;
     }
 
-    // Read the nodes
-    QVector<QPointF> nodes;
+
     int numNodes = 0;
     QTextStream in(&file);
     QString line = in.readLine();
@@ -243,6 +289,7 @@ ChartView *BoundCondition::meshPlot(QString filename)
             QLineSeries* edgeSeries = new QLineSeries();
 
             line = in.readLine();
+            tris.append(line);
             QStringList indices = line.split("\t");
             int i1 = indices[0].toInt();
             int i2 = indices[1].toInt();
@@ -287,26 +334,100 @@ ChartView *BoundCondition::meshPlot(QString filename)
     return view;
 }
 
+
 //1 - movement in the x axis direction is prohibited
 //2 - movement in the direction of the y axis is prohibited
 //3 - it is forbidden to move in both x and y directions
 void HorizonConstraint::writeBound(int index) const
 {
-    // the node you want to find
-    QString _string = QString::number(index) + " 1";
-    _constraints.push_back(_string);
+
+    PConstraint newConstraint {index, 1};
+
+    if (pointConstMap.count(newConstraint.index) == 0) {
+        // No element with the same index exists, add the new constraint to the container
+        pointConstMap[newConstraint.index] = newConstraint;
+    } else {
+        // An element with the same index exists
+        PConstraint& existingConstraint = pointConstMap[newConstraint.index];
+        if (existingConstraint.type == newConstraint.type) {
+            // The existing constraint has the same type as the new one, do nothing
+        } else {
+            // The existing constraint has a different type, ask the user if they want to change it
+            QMessageBox::StandardButton reply = QMessageBox::question(
+                nullptr,
+                "Index already exists",
+                "A constraint with the same index already exists. Do you want to change its type?",
+                QMessageBox::Yes | QMessageBox::No
+                );
+            if (reply == QMessageBox::Yes) {
+                // User wants to change the type, update the existing constraint
+                existingConstraint.type = newConstraint.type;
+            } else {
+                // User doesn't want to change the type, do nothing
+            }
+        }
+    }
+
 }
 
 void VerticalConstraint::writeBound(int index) const
-{
-    QString _string = QString::number(index) + " 2";
-    _constraints.push_back(_string);
+{        
+    PConstraint newConstraint {index, 2};
+
+    if (pointConstMap.count(newConstraint.index) == 0) {
+        // No element with the same index exists, add the new constraint to the container
+        pointConstMap[newConstraint.index] = newConstraint;
+    } else {
+        // An element with the same index exists
+        PConstraint& existingConstraint = pointConstMap[newConstraint.index];
+        if (existingConstraint.type == newConstraint.type) {
+            // The existing constraint has the same type as the new one, do nothing
+        } else {
+            // The existing constraint has a different type, ask the user if they want to change it
+            QMessageBox::StandardButton reply = QMessageBox::question(
+                nullptr,
+                "Index already exists",
+                "A constraint with the same index already exists. Do you want to change its type?",
+                QMessageBox::Yes | QMessageBox::No
+                );
+            if (reply == QMessageBox::Yes) {
+                // User wants to change the type, update the existing constraint
+                existingConstraint.type = newConstraint.type;
+            } else {
+                // User doesn't want to change the type, do nothing
+            }
+        }
+    }
 }
 
 void FixedConstraints::writeBound(int index) const
 {
-    QString _string = QString::number(index) + " 3";
-    _constraints.push_back(_string);
+    PConstraint newConstraint {index, 3};
+
+    if (pointConstMap.count(newConstraint.index) == 0) {
+        // No element with the same index exists, add the new constraint to the container
+        pointConstMap[newConstraint.index] = newConstraint;
+    } else {
+        // An element with the same index exists
+        PConstraint& existingConstraint = pointConstMap[newConstraint.index];
+        if (existingConstraint.type == newConstraint.type) {
+            // The existing constraint has the same type as the new one, do nothing
+        } else {
+            // The existing constraint has a different type, ask the user if they want to change it
+            QMessageBox::StandardButton reply = QMessageBox::question(
+                nullptr,
+                "Index already exists",
+                "A constraint with the same index already exists. Do you want to change its type?",
+                QMessageBox::Yes | QMessageBox::No
+                );
+            if (reply == QMessageBox::Yes) {
+                // User wants to change the type, update the existing constraint
+                existingConstraint.type = newConstraint.type;
+            } else {
+                // User doesn't want to change the type, do nothing
+            }
+        }
+    }
 }
 
 void PointForce::writeBound(int index) const
@@ -325,8 +446,92 @@ void PointForce::writeBound(int index) const
     float force_x = forceDialog.getForce_x();
     float force_y = forceDialog.getForce_y();
 
-    QString _string = QString::number(index) + " " + QString::number(force_x) + " " + QString::number(force_y);
-    _force.push_back(_string);
+    // Check if an element with the same index already exists
+    auto it = pointForceMap.find(index);
+    if (it != pointForceMap.end()) {
+        // Element with same index already exists, update its force values
+        it->second.force_x += force_x;
+        it->second.force_y += force_y;
+    } else {
+        // Element with this index doesn't exist, add a new one
+        PForce newPointForce = { index, force_x, force_y };
+        pointForceMap.insert({ index, newPointForce });
+    }
+}
 
+void DistributedForce::writeBound(int index1, int index2, float force_x, float force_y)
+{
+    QString _string1 = QString::number(index1) + " " + QString::number(force_x) + " " + QString::number(force_y);
+    QString _string2 = QString::number(index2) + " " + QString::number(force_x) + " " + QString::number(force_y);
+
+    // Check if an element with the same index already exists
+    auto it1 = pointForceMap.find(index1);
+    if (it1 != pointForceMap.end()) {
+        // Element with same index already exists, update its force values
+        it1->second.force_x += force_x;
+        it1->second.force_y += force_y;
+    } else {
+        // Element with this index doesn't exist, add a new one
+        PForce newPointForce = { index1, force_x, force_y };
+        pointForceMap.insert({ index1, newPointForce });
+    }
+
+    // Check if an element with the same index already exists
+    auto it2 = pointForceMap.find(index2);
+    if (it2 != pointForceMap.end()) {
+        // Element with same index already exists, update its force values
+        it2->second.force_x += force_x;
+        it2->second.force_y += force_y;
+    } else {
+        // Element with this index doesn't exist, add a new one
+        PForce newPointForce = { index2, force_x, force_y };
+        pointForceMap.insert({ index2, newPointForce });
+    }
+
+}
+
+void BoundCondition::writeToFile(QString inFile)
+{
+    // Open the file in append mode
+    QFile file(inFile);
+    if (!file.open(QIODevice::Append | QIODevice::Text))
+    {
+        qDebug() << "Error: Could not open file for writing.";
+        return;
+    }
+
+    // Create a text stream to write to the file
+    QTextStream out(&file);
+
+    // Write the nodes to the file
+    out << nodes.size() << "\r\n";
+    for (const QPointF& point : nodes) {
+        out << point.x() << " " << point.y() << "\r\n";
+    }
+
+    // Write the triangles to the file
+    out << tris.size() << "\r\n";
+    for (const QString &line : tris) {
+        out << line << "\r\n";
+    }
+
+    // Write the constraints to the file
+    if (!pointConstMap.empty()) {
+        out << pointConstMap.size() << "\r\n";
+        for (auto it = pointConstMap.begin(); it != pointConstMap.end(); ++it) {
+            out << it->first << " " << it->second.type << "\r\n";
+        }
+    }
+
+    // Write the forces to the file
+    if (!pointForceMap.empty()) {
+        out << pointForceMap.size() << "\r\n";
+        for (auto it = pointForceMap.begin(); it != pointForceMap.end(); ++it) {
+            out << it->first << " " << it->second.force_x << " " << it->second.force_y << "\r\n";
+        }
+    }
+
+    // Close the file
+    file.close();
 }
 

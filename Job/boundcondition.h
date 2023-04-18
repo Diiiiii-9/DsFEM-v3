@@ -8,13 +8,6 @@
 
 typedef QHash<QXYSeries::PointConfiguration, QVariant> PointConfigurations;
 
-// Define the hash function for QPointF
-//struct QPointFHash {
-//    size_t operator()(const QPointF& p) const {
-//        return qHash(QPair<qreal, qreal>(p.x(), p.y()));
-//    }
-//};
-
 
 class BoundCondition : public QObject
 {
@@ -24,12 +17,15 @@ class BoundCondition : public QObject
 private:
     int boundFlag = 0;
     ChartView* view = new ChartView();
+    // Read the nodes
+    QVector<QPointF> nodes;
     QScatterSeries* nodeSeries;
     // Create a rubber band object for selecting
     QRubberBand *rubberBand;
     QPointF selectionStartPoint; // To store the starting point of selection
     QPointF selectionEndPoint; // To store the ending point of selection
     QVector<QLineSeries*> lineVector;
+    QVector<QString> tris;
 
 protected:
     // Handle mouse events in ChartView
@@ -41,7 +37,7 @@ public slots:
     }
 
 public:
-
+    void writeToFile(QString inFile);
     BoundCondition(QWidget *parent = 0);
     ChartView *meshPlot(QString filename);
 };
@@ -89,6 +85,7 @@ class DistributedForce
 public:
     DistributedForce(QObject *parent = 0);
 //    QColor color = Qt::cyan;
+    void writeBound(int index1, int index2, float force_x, float force_y);
 
 };
 

@@ -684,26 +684,26 @@ void tmMesh_printMeshIncomflow(tmMesh *mesh)
   int bdry_edge_index = 0;
 
   FILE *fp;
-  FILE *fp_py;
+//  FILE *fp_py;
 
   fp = fopen("mesh_output.txt", "w");
-  fp_py = fopen("mesh_outpy.txt", "w");
+//  fp_py = fopen("mesh_outpy.txt", "w");
 
   if (fp == NULL) {
       printf("Error opening mesh_output.txt file.\n");
       return;
   }
 
-  if (fp_py == NULL) {
-      printf("Error opening mesh_outpy.txt file.\n");
-      return;
-  }
+//  if (fp_py == NULL) {
+//      printf("Error opening mesh_outpy.txt file.\n");
+//      return;
+//  }
 
   /*-------------------------------------------------------
   | Set node indices and print node coordinates
   -------------------------------------------------------*/
   fprintf(fp,"NODES %d\n", mesh->no_nodes);
-  fprintf(fp_py,"NODES %d\n", mesh->no_nodes);
+//  fprintf(fp_py,"NODES %d\n", mesh->no_nodes);
 
   for (cur = mesh->nodes_stack->first; 
        cur != NULL; cur = cur->next)
@@ -711,7 +711,7 @@ void tmMesh_printMeshIncomflow(tmMesh *mesh)
     tmDouble *xy = ((tmNode*)cur->value)->xy;
     ((tmNode*)cur->value)->index = node_index;
     fprintf(fp,"%9.5f\t%9.5f\n", xy[0], xy[1]);
-    fprintf(fp_py,"%d\t%9.5f\t%9.5f\n", node_index, xy[0], xy[1]);
+//    fprintf(fp_py,"%d\t%9.5f\t%9.5f\n", node_index, xy[0], xy[1]);
     node_index += 1;
   }
 
@@ -720,7 +720,7 @@ void tmMesh_printMeshIncomflow(tmMesh *mesh)
   | print triangles
   -------------------------------------------------------*/
   fprintf(fp,"TRIANGLES %d\n", mesh->no_tris);
-  fprintf(fp_py,"TRIANGLES %d\n", mesh->no_tris);
+//  fprintf(fp_py,"TRIANGLES %d\n", mesh->no_tris);
 
   for (cur = mesh->tris_stack->first; 
        cur != NULL; cur = cur->next)
@@ -733,11 +733,11 @@ void tmMesh_printMeshIncomflow(tmMesh *mesh)
             curTri->n2->index,
             curTri->n3->index);
 
-    fprintf(fp_py,"%d\t%d\t%d\t%d\n",
-        tri_index,
-        curTri->n1->index,
-        curTri->n2->index,
-        curTri->n3->index);
+//    fprintf(fp_py,"%d\t%d\t%d\t%d\n",
+//        tri_index,
+//        curTri->n1->index,
+//        curTri->n2->index,
+//        curTri->n3->index);
 
     tri_index += 1;
   }
@@ -745,33 +745,33 @@ void tmMesh_printMeshIncomflow(tmMesh *mesh)
   /*-------------------------------------------------------
   | print triangles neighbors
   -------------------------------------------------------*/
-  fprintf(fp_py,"NEIGHBORS %d\n", mesh->no_tris);
-  tri_index = 0;
-  for (cur = mesh->tris_stack->first;
-       cur != NULL; cur = cur->next)
-  {
-    tmTri *curTri = (tmTri*)cur->value;
+//  fprintf(fp_py,"NEIGHBORS %d\n", mesh->no_tris);
+//  tri_index = 0;
+//  for (cur = mesh->tris_stack->first;
+//       cur != NULL; cur = cur->next)
+//  {
+//    tmTri *curTri = (tmTri*)cur->value;
 
-    tmTri *t1 = ((tmTri*)cur->value)->t1;
-    tmTri *t2 = ((tmTri*)cur->value)->t2;
-    tmTri *t3 = ((tmTri*)cur->value)->t3;
+//    tmTri *t1 = ((tmTri*)cur->value)->t1;
+//    tmTri *t2 = ((tmTri*)cur->value)->t2;
+//    tmTri *t3 = ((tmTri*)cur->value)->t3;
 
-    tmEdge *e1 = ((tmTri*)cur->value)->e1;
-    tmEdge *e2 = ((tmTri*)cur->value)->e2;
-    tmEdge *e3 = ((tmTri*)cur->value)->e3;
+//    tmEdge *e1 = ((tmTri*)cur->value)->e1;
+//    tmEdge *e2 = ((tmTri*)cur->value)->e2;
+//    tmEdge *e3 = ((tmTri*)cur->value)->e3;
 
-    tmIndex i1 = t1->index != tri_index ? t1->index : -(e1->bdry_marker);
-    tmIndex i2 = t2->index != tri_index ? t2->index : -(e2->bdry_marker);
-    tmIndex i3 = t3->index != tri_index ? t3->index : -(e3->bdry_marker);
+//    tmIndex i1 = t1->index != tri_index ? t1->index : -(e1->bdry_marker);
+//    tmIndex i2 = t2->index != tri_index ? t2->index : -(e2->bdry_marker);
+//    tmIndex i3 = t3->index != tri_index ? t3->index : -(e3->bdry_marker);
 
-    fprintf(fp_py,"%d\t%d\t%d\t%d\n",
-        tri_index, i1, i2, i3);
+//    fprintf(fp_py,"%d\t%d\t%d\t%d\n",
+//        tri_index, i1, i2, i3);
     
-    tri_index += 1;
-  }
+//    tri_index += 1;
+//  }
 
   fclose(fp);
-  fclose(fp_py);
+//  fclose(fp_py);
 
 } /* tmMesh_printMeshIncomflow() */
 

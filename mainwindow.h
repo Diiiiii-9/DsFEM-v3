@@ -41,11 +41,9 @@ private slots:
     void on_pushButton_Color_clicked();
     void on_actionAbout_me_triggered();
     void on_actionAbout_Qt_triggered();
-
     void on_toolButton_Rect_clicked();
     void on_toolButton_Line_clicked();
     void on_toolButton_Circle_clicked();
-
     void on_actionNew_triggered();
     void on_actionOpen_Model_triggered();
     void on_actionSave_Model_triggered();
@@ -54,18 +52,13 @@ private slots:
     void on_pushButton_nodeSetting_clicked();
     void on_pushButton_runMesh_clicked();
     void on_pushButton_runModel_clicked();
-
     void on_toolButton_fix_clicked();
-
     void on_toolButton_UpDown_clicked();
-
     void on_toolButton_LeftRight_clicked();
-
     void on_pushButton_point_clicked();
-
     void on_pushButton_distribute_clicked();
-
     void on_tabWidget_currentChanged(int index);
+    void on_pushButton_job_clicked();
 
 private:
 
@@ -81,6 +74,7 @@ private:
     std::vector<CalPoly> polyPointVector;       //to store line&rect
     bool isPointOnLine(Point start, Point end, Point point);
     void writeToMeshFile();
+    void writeMaterial(QString inFile);
     void mouseMoveEvent(QMouseEvent *event);
     /**
      * 1----Fix
