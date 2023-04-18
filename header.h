@@ -19,15 +19,17 @@ public:
 //protected:
     void mousePressEvent(QMouseEvent* event) override {
         // Handle the mouse press event here
-        // ...
+        event->ignore();
         QChartView::mousePressEvent(event); // Call the base implementation
     }
 
     void mouseMoveEvent(QMouseEvent* event) override {
+        event->ignore();
         QChartView::mouseMoveEvent(event);
     }
 
     void mouseReleaseEvent(QMouseEvent* event) override {
+        event->ignore();
         QChartView::mouseReleaseEvent(event);
     }
 };

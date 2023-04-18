@@ -10,7 +10,7 @@ QVector<QString> _constraints;
 QVector<QString> _force;
 
 
-BoundCondition::BoundCondition()
+BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
 {
     nodeSeries = new QScatterSeries();
 
@@ -79,70 +79,103 @@ BoundCondition::BoundCondition()
 
 
     //****************************** box select **********************************
+    // Create the rubber band object
+    rubberBand = new QRubberBand(QRubberBand::Rectangle, view);
+    rubberBand->setStyleSheet("QRubberBand { background-color: rgba(255, 255, 255, 128); }");
 
-
-    connect(view, &ChartView::mousePressEvent, this, &BoundCondition::mousePress);
-    connect(view, &ChartView::mouseMoveEvent, this, &BoundCondition::mouseMove);
-    connect(view, &ChartView::mouseReleaseEvent, this, &BoundCondition::mouseRelease);
-
-
-
+    // Install an event filter to handle mouse events
+    view->setMouseTracking(true);
 
 }
 
-void BoundCondition::mousePress(QMouseEvent *event)
+
+
+bool BoundCondition::eventFilter(QObject* obj, QEvent* event)
 {
-    if (event->button() == Qt::LeftButton) {
-        // Save the starting point of the selection rectangle
-        selectionStartPoint = event->pos();
+    //qDebug() << "Filter on";
 
-        rubberBand->setGeometry(QRect(selectionStartPoint, QSize()));
-        rubberBand->show();
-    }
-}
+    if (event->type() == QEvent::MouseButtonPress)
+    {
+        qDebug() << "MouseButtonPress";
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
 
-void BoundCondition::mouseMove(QMouseEvent *event)
-{
-    if (rubberBand->isVisible()) {
-        // Update the size and position of the selection rectangle
-        rubberBand->setGeometry(QRect(selectionStartPoint, event->pos()).normalized());
-    }
-}
+        if (mouseEvent->button() == Qt::LeftButton)
+        {
+            // Start selection
 
-void BoundCondition::mouseRelease(QMouseEvent *event)
-{
-    if (event->button() == Qt::LeftButton) {
-        rubberBand->hide();
-
-        // Get the rectangle that defines the selection
-        QRectF selectionRect = view->chart()->mapToValue(rubberBand->geometry()).boundingRect();
-
-        // Loop over all line series to find those that intersect with the selection
-        for (QLineSeries *lineSeries : lineVector) {
-            // Check if the line series intersects with the selection rectangle
-            bool intersects = false;
-            for (const QPointF &point : lineSeries->points()) {
-                if (selectionRect.contains(point)) {
-                    intersects = true;
-                    break;
-                }
-            }
-            if (intersects) {
-                // Print the length and end points of the line series
-                double length = 0.0;
-                QPointF start, end;
-                for (int i = 1; i < lineSeries->count(); i++) {
-                    QPointF p1 = lineSeries->at(i - 1);
-                    QPointF p2 = lineSeries->at(i);
-                    length += QLineF(p1, p2).length();
-                    start = p1;
-                    end = p2;
-                }
-                qDebug() << "Selected line series has length" << length << "and end points" << start << end;
-            }
+//            selectionStartPoint = mouseEvent->pos();
+            selectionStartPoint = view->mapFromGlobal(mouseEvent->globalPosition());
+            rubberBand->setGeometry(QRect(selectionStartPoint.toPoint(), QSize()));
+            rubberBand->show();
+            return true;
         }
     }
+    else if (event->type() == QEvent::MouseMove)
+    {
+//        qDebug() << "MouseMove";
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+
+        if (rubberBand->isVisible())
+        {
+            // Update selection
+//            rubberBand->setGeometry(QRect(selectionStartPoint.toPoint(), mouseEvent->pos()).normalized());
+            rubberBand->setGeometry(QRect(selectionStartPoint.toPoint(), view->mapFromGlobal(mouseEvent->globalPosition()).toPoint()).normalized());
+            return true;
+        }
+    }
+    else if (event->type() == QEvent::MouseButtonRelease)
+    {
+        qDebug() << "MouseButtonRelease";
+        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+
+        if (mouseEvent->button() == Qt::LeftButton)
+        {
+            // End selection
+//            selectionEndPoint = mouseEvent->pos();
+            selectionEndPoint = view->mapFromGlobal(mouseEvent->globalPosition());
+            rubberBand->hide();
+
+            qDebug() << selectionEndPoint;
+
+            // Determine selection rectangle
+//            QRect selectionRect = QRect(selectionStartPoint.toPoint(), selectionEndPoint.toPoint()).normalized();
+
+//            // Iterate over all lines and check if they are contained within the selection rectangle
+//            for (QLineSeries* lineSeries : lineVector)
+//            {
+//                QVector<QPointF> points = lineSeries->points();
+
+//                // make sure there're 4 point every circle. [0-1-2-0]
+//                assert(points.size() == 4);
+
+//                for (int i = 0; i < points.size(); ++i) {
+//                    int index1 = i;
+//                    int index2 = (i + 1) % points.size();
+
+//                    QPointF p1 = points[index1];
+//                    QPointF p2 = points[index2];
+
+//                    int i1 = nodeSeries->points().indexOf(p1);
+//                    int i2 = nodeSeries->points().indexOf(p2);
+
+//                    if (selectionRect.contains(p1.toPoint()) && selectionRect.contains(p2.toPoint()))
+//                    {
+//                        // The line is completely contained within the selection rectangle
+//                        qreal length = QLineF(p1, p2).length();
+//                        qDebug() << "Selected line with length:" << length << " and endpoint indices:" << i1 << i2;
+//                    }
+
+//                }
+
+//            }
+
+            return true;
+        }
+    }
+
+    return QObject::eventFilter(obj, event);
 }
+
 
 
 
@@ -198,7 +231,6 @@ ChartView *BoundCondition::meshPlot(QString filename)
 
     // Read the triangles
     int numTriangles = 0;
-//    QVector<QPair<int, int>> edges;
     line = in.readLine();
 
     if (line.startsWith("TRIANGLES"))
@@ -215,9 +247,6 @@ ChartView *BoundCondition::meshPlot(QString filename)
             int i1 = indices[0].toInt();
             int i2 = indices[1].toInt();
             int i3 = indices[2].toInt();
-//            edges.append({i1, i2});
-//            edges.append({i2, i3});
-//            edges.append({i3, i1});
 
             edgeSeries->append(nodes[i1].x(), nodes[i1].y());
             edgeSeries->append(nodes[i2].x(), nodes[i2].y());
@@ -227,19 +256,6 @@ ChartView *BoundCondition::meshPlot(QString filename)
             lineVector.push_back(edgeSeries);
         }
     }
-
-    // Create the line series for the edges
-//    QLineSeries* edgeSeries = new QLineSeries();
-//    for (auto edge : edges)
-//    {
-//        QPointF p1 = nodes[edge.first];
-//        QPointF p2 = nodes[edge.second];
-//        edgeSeries->append(p1.x(), p1.y());
-//        edgeSeries->append(p2.x(), p2.y());
-//        edgeSeries->append(QPointF(NAN, NAN)); // add a gap between segments
-//    }
-
-    // Create the scatter series for the nodes
 
     nodeSeries->setMarkerSize(7);
     nodeSeries->setMarkerShape(QScatterSeries::MarkerShapeCircle);
@@ -258,6 +274,10 @@ ChartView *BoundCondition::meshPlot(QString filename)
     chart->addSeries(nodeSeries);
     chart->createDefaultAxes();
     chart->legend()->hide();
+
+    // Set the chart margins to leave a blank space on the sides
+//    QMargins margins(20, 20, 20, 20);
+//    chart->setMargins(margins);
 
     // Set the chart view properties
     view->setChart(chart);

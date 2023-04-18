@@ -25,16 +25,15 @@ private:
     int boundFlag = 0;
     ChartView* view = new ChartView();
     QScatterSeries* nodeSeries;
-    QMetaObject::Connection m_selectInitialPointConnection;
-    int m_selectedPointIndex = -1;
-    PointConfigurations m_selectedPointConfig;
     // Create a rubber band object for selecting
-    QRubberBand *rubberBand = new QRubberBand(QRubberBand::Rectangle, view);
-    QPointF selectionStartPoint;
-    void mousePress(QMouseEvent *event);
-    void mouseMove(QMouseEvent *event);
-    void mouseRelease(QMouseEvent *event);
+    QRubberBand *rubberBand;
+    QPointF selectionStartPoint; // To store the starting point of selection
+    QPointF selectionEndPoint; // To store the ending point of selection
     QVector<QLineSeries*> lineVector;
+
+protected:
+    // Handle mouse events in ChartView
+    bool eventFilter(QObject* obj, QEvent* event) override;
 
 public slots:
     void setCurrentBound(int s) {
@@ -43,7 +42,7 @@ public slots:
 
 public:
 
-    BoundCondition();
+    BoundCondition(QWidget *parent = 0);
     ChartView *meshPlot(QString filename);
 };
 

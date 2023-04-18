@@ -52,7 +52,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
 
     paintWidget = new PaintWidget(this);
-    bound = new BoundCondition();
+    bound = new BoundCondition(this);
 
     _label = new QLabel(this);
     ui->statusbar->addWidget(_label);
@@ -661,14 +661,14 @@ void MainWindow::writeToMeshFile()
             }
         }
 
-        Boundary *bound = new Boundary(points);
+        Boundary *_bound = new Boundary(points);
 
         /*
          * 0--- no interior either exterior
          * 1--- interior
          * 2--- exterior
          */
-        int flag = bound->boundCondition(_judgePoints);
+        int flag = _bound->boundCondition(_judgePoints);
 
         if(flag == 1)
             InterBCount++;
@@ -677,7 +677,7 @@ void MainWindow::writeToMeshFile()
         else
             cout << "error with bound" << endl;
 
-        boundaryVector.push_back(*bound);
+        boundaryVector.push_back(*_bound);
 
     }
 
@@ -690,12 +690,12 @@ void MainWindow::writeToMeshFile()
 
     double edgeRefine = ui->edgeRefinementLineEdit->text().toDouble();
 
-    for (const Boundary &bound : boundaryVector) {
+    for (const Boundary &_bound : boundaryVector) {
         assert(incnt <= InterBCount);
-        vector<Point> tmpPoint = bound.getPoly();
-        int direc = bound.getBound_direction();
+        vector<Point> tmpPoint = _bound.getPoly();
+        int direc = _bound.getBound_direction();
 
-        if(bound.getIsExter())
+        if(_bound.getIsExter())
         {
             out << "Define exterior boundary: 1" << "\r\n";
 
@@ -799,13 +799,9 @@ void MainWindow::on_pushButton_runMesh_clicked()
     QString out_filename = "mesh_output.txt";
 
     ChartView *view = bound->meshPlot(out_filename);
-
+    this->installEventFilter(bound);
     ui->horizontalLayout_mesh->addWidget(view);
     ui->horizontalLayout_job->addWidget(view);
-
-
-
-
 }
 
 
