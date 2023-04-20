@@ -26,6 +26,8 @@ private:
     QPointF selectionEndPoint; // To store the ending point of selection
     QVector<QLineSeries*> lineVector;
     QVector<QString> tris;
+    int numNodes = 0;
+    int numTriangles = 0;
 
 protected:
     // Handle mouse events in ChartView
@@ -40,6 +42,10 @@ public:
     void writeToFile(QString inFile);
     BoundCondition(QWidget *parent = 0);
     ChartView *meshPlot(QString filename);
+    QVector<QPointF> getNodes() const;
+    int getNumNodes() const;
+    int getNumTriangles() const;
+    QVector<QVector<int>> getTris() const;
 };
 
 

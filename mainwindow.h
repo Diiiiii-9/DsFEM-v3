@@ -1,6 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include "Job/job.h"
 #include "header.h"
 #include "Mesh/calcircle.h"
 #include "Mesh/calpoly.h"
@@ -16,13 +17,6 @@
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
-
-typedef std::vector<std::pair<int, int>> Edges;
-typedef std::map<int, Edges> Boundaries;
-typedef std::vector<std::tuple<int, int, int>> Triangles;
-typedef std::tuple<int, int, int> Triangle;
-
-
 
 class MainWindow : public QMainWindow
 {
@@ -65,6 +59,7 @@ private:
     Ui::MainWindow *ui;
     PaintWidget *paintWidget;
     BoundCondition *bound;
+    Job *job;
     QLabel *_label;
     int previousIndex = 0;
     double density;
@@ -76,6 +71,7 @@ private:
     void writeToMeshFile();
     void writeMaterial(QString inFile);
     void mouseMoveEvent(QMouseEvent *event);
+    void showFinalChart(QString outFile);
     /**
      * 1----Fix
      * 2----Vertical

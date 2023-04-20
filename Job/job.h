@@ -9,7 +9,20 @@
 * 2 - movement in the direction of the y axis is prohibited
 * 3 - it is forbidden to move in both x and y directions
 */
+class Job
+{
+private:
+    int nodesCount;
 
-void job_writeToFile(const char* inFile, const char* outFile);
+
+public:
+    Job() {}
+    void job_writeToFile(const char* inFile, const char* outFile);
+    int getNodesCount() const;
+};
+
+
+
+
 
 #endif // JOB_H

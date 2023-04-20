@@ -4,6 +4,7 @@
 #include <vector>
 #include <iostream>
 #include <fstream>
+#include "job.h"
 
 
 struct Element
@@ -26,7 +27,7 @@ struct Constraint
     Type type;
 };
 
-int                      	nodesCount;
+
 Eigen::VectorXf          	nodesX;
 Eigen::VectorXf          	nodesY;
 Eigen::VectorXf          	loads;
@@ -108,7 +109,12 @@ void ApplyConstraints(Eigen::SparseMatrix<float>& K, const std::vector<Constrain
     }
 }
 
-void job_writeToFile(const char* inFile, const char* outFile)
+int Job::getNodesCount() const
+{
+    return nodesCount;
+}
+
+void Job::job_writeToFile(const char* inFile, const char* outFile)
 {
 
     std::ifstream infile(inFile);

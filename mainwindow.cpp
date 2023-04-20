@@ -39,11 +39,16 @@ extern "C"
 #include "Job/boundcondition.h"
 #include "Job/job.h"
 
-
+#include "include/qcustomplot.h"
 
 //极小值
 #define epsilon 1e-6
 #define PI 3.14159265
+
+struct Triangle {
+    QPointF center;
+    double stress;
+};
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -873,7 +878,7 @@ void MainWindow::writeMaterial(QString inFile)
 
     QTextStream out(&file);
 
-    out << this->poisson << " " << this->e_modulus << "\r\n";
+    out << this->poisson << " " << this->e_modulus << Qt::endl;
 
     file.close();
 }
@@ -882,17 +887,135 @@ void MainWindow::writeMaterial(QString inFile)
 void MainWindow::on_pushButton_job_clicked()
 {
     QString inFile = "inJob.txt";
-
     // write material
     this->writeMaterial(inFile);
     // write bound condition [force and constraint]
     bound->writeToFile(inFile);
 
+    QString outFile = "outJob.txt";
 
+    // Job
+    job = new Job();
+    job->job_writeToFile(inFile.toStdString().c_str(), outFile.toStdString().c_str());
+
+    // Show in vision
+    this->showFinalChart(outFile);
 
     int currentIndex = ui->tabWidget->currentIndex();
     int nextIndex = (currentIndex + 1) % ui->tabWidget->count(); // Wrap around if at the end
     ui->tabWidget->setCurrentIndex(nextIndex);
 
+
+
 }
 
+QVector<Triangle> calculateTriangles(const QVector<QPointF>& nodesDisplace, const QVector<QString>& tris, const QVector<double>& misesStress) {
+    QVector<Triangle> triangles(tris.size());
+
+    for (int i = 0; i < tris.size(); i++) {
+
+        QStringList indices = tris[i].split(" ");
+
+        int index1 = indices[0].toInt();
+        int index2 = indices[1].toInt();
+        int index3 = indices[2].toInt();
+
+        QPointF A = nodesDisplace[index1];
+        QPointF B = nodesDisplace[index2];
+        QPointF C = nodesDisplace[index3];
+
+        QPointF center = (A + B + C) / 3.0;
+
+        double stress = misesStress[i];
+
+        triangles[i] = { center, stress };
+    }
+
+    return triangles;
+}
+
+QColor getColorForMisesStress(double misesStress, double minMisesStress, double maxMisesStress) {
+
+    // Define the colors to use for the minimum and maximum values
+    QColor minColor(Qt::blue);
+    QColor maxColor(Qt::red);
+
+    // Calculate the color based on the misesStress value
+    double valueRange = maxMisesStress - minMisesStress;
+    double valuePosition = (misesStress - minMisesStress) / valueRange;
+    int red = static_cast<int>((maxColor.red() - minColor.red()) * valuePosition + minColor.red());
+    int green = static_cast<int>((maxColor.green() - minColor.green()) * valuePosition + minColor.green());
+    int blue = static_cast<int>((maxColor.blue() - minColor.blue()) * valuePosition + minColor.blue());
+
+    // Return the color
+    return QColor(red, green, blue);
+}
+
+
+void MainWindow::showFinalChart(QString outFile)
+{
+    // Open file
+    QFile file(outFile);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qDebug() << "Failed to open file";
+        return;
+    }
+
+    // Read node displacements and Mises stress
+    QTextStream in(&file);
+
+    int N, T;
+    N = bound->getNumNodes();
+    T = bound->getNumTriangles();
+
+    QVector<QPointF> nodes = bound->getNodes();
+    QVector<QVector<int>> tris = bound->getTris();
+    QVector<QPointF> nodesDisplace(N);
+    QVector<double> misesStress(T);
+
+    for (int i = 0; i < N; i++) {
+        double x, y;
+        in >> x >> y;
+        nodesDisplace[i] = QPointF(nodes.at(i).x() + x, nodes.at(i).y() + y);
+    }
+
+    for (int i = 0; i < T; i++) {
+        in >> misesStress[i];
+    }
+
+    // Store all data
+    //QVector<Triangle> triangles = calculateTriangles(nodesDisplace, tris, misesStress);
+
+    //********************************* read finish ************************************//
+
+    // Create plot
+    QCustomPlot *customPlot = new QCustomPlot();
+    customPlot->setInteractions(QCP::iRangeDrag|QCP::iRangeZoom); // this will also allow rescaling the color scale by dragging/zooming
+    customPlot->axisRect()->setupFullAxesBox(true);
+    customPlot->xAxis->setLabel("x");
+    customPlot->yAxis->setLabel("y");
+
+    // Create the color map and set its data
+    QCPColorMap *colorMap = new QCPColorMap(customPlot->xAxis, customPlot->yAxis);
+    QCPColorMapData *data = new QCPColorMapData()
+    colorMap->setData(tris, misesStress);
+    // Set the color gradient and color scale
+    colorMap->setGradient(QCPColorGradient::gpJet);
+    QCPColorScale *colorScale = new QCPColorScale(customPlot);
+    colorScale->setDataRange(QCPRange(0, 100)); // Set the range of stress values
+    customPlot->plotLayout()->addElement(0, 1, colorScale); // Add the color scale to the plot
+
+    // Add the color map to the plot and set the x, y coordinates of each triangle
+    colorMap->setInterpolate(false); // Use flat shading
+    for (int i = 0; i < tris.size(); i++) {
+        QVector<double> x(3), y(3);
+        for (int j = 0; j < 3; j++) {
+            x[j] = nodes[tris[i][j]].x();
+            y[j] = nodes[tris[i][j]].y();
+        }
+        colorMap->setCell(i, x, y);
+    }
+    customPlot->rescaleAxes(); // Rescale the axes to fit the data
+    customPlot->replot(); // Redraw the plot
+
+}

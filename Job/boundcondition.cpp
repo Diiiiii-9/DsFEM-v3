@@ -102,6 +102,40 @@ BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
 
 
 
+QVector<QPointF> BoundCondition::getNodes() const
+{
+    return nodes;
+}
+
+int BoundCondition::getNumNodes() const
+{
+    return numNodes;
+}
+
+int BoundCondition::getNumTriangles() const
+{
+    return numTriangles;
+}
+
+QVector<QVector<int>> BoundCondition::getTris() const
+{
+    QVector<QVector<int>> indexs;
+
+    for (int i = 0; i < tris.size(); i++) {
+
+        QStringList indices = tris[i].split(" ");
+
+        int index1 = indices[0].toInt();
+        int index2 = indices[1].toInt();
+        int index3 = indices[2].toInt();
+
+        QVector<int> index;
+        index << index1 << index2 << index3;
+        indexs.append(index);
+    }
+    return indexs;
+}
+
 bool BoundCondition::eventFilter(QObject* obj, QEvent* event)
 {
     //qDebug() << "Filter on";
@@ -259,7 +293,7 @@ ChartView *BoundCondition::meshPlot(QString filename)
     }
 
 
-    int numNodes = 0;
+
     QTextStream in(&file);
     QString line = in.readLine();
     if (line.startsWith("NODES"))
@@ -276,7 +310,6 @@ ChartView *BoundCondition::meshPlot(QString filename)
     }
 
     // Read the triangles
-    int numTriangles = 0;
     line = in.readLine();
 
     if (line.startsWith("TRIANGLES"))
@@ -504,30 +537,30 @@ void BoundCondition::writeToFile(QString inFile)
     QTextStream out(&file);
 
     // Write the nodes to the file
-    out << nodes.size() << "\r\n";
+    out << nodes.size() << Qt::endl;
     for (const QPointF& point : nodes) {
-        out << point.x() << " " << point.y() << "\r\n";
+        out << point.x() << " " << point.y() << Qt::endl;
     }
 
     // Write the triangles to the file
-    out << tris.size() << "\r\n";
+    out << tris.size() << Qt::endl;
     for (const QString &line : tris) {
-        out << line << "\r\n";
+        out << line << Qt::endl;
     }
 
     // Write the constraints to the file
     if (!pointConstMap.empty()) {
-        out << pointConstMap.size() << "\r\n";
+        out << pointConstMap.size() << Qt::endl;
         for (auto it = pointConstMap.begin(); it != pointConstMap.end(); ++it) {
-            out << it->first << " " << it->second.type << "\r\n";
+            out << it->first << " " << it->second.type << Qt::endl;
         }
     }
 
     // Write the forces to the file
     if (!pointForceMap.empty()) {
-        out << pointForceMap.size() << "\r\n";
+        out << pointForceMap.size() << Qt::endl;
         for (auto it = pointForceMap.begin(); it != pointForceMap.end(); ++it) {
-            out << it->first << " " << it->second.force_x << " " << it->second.force_y << "\r\n";
+            out << it->first << " " << it->second.force_x << " " << it->second.force_y << Qt::endl;
         }
     }
 
