@@ -123,7 +123,7 @@ QVector<QVector<int>> BoundCondition::getTris() const
 
     for (int i = 0; i < tris.size(); i++) {
 
-        QStringList indices = tris[i].split(" ");
+        QStringList indices = tris[i].split("\t");
 
         int index1 = indices[0].toInt();
         int index2 = indices[1].toInt();
@@ -312,6 +312,7 @@ ChartView *BoundCondition::meshPlot(QString filename)
     // Read the triangles
     line = in.readLine();
 
+    tris.clear();
     if (line.startsWith("TRIANGLES"))
     {
         QStringList parts = line.split(" ");

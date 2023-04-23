@@ -22,7 +22,7 @@
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>3</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tab_model">
        <attribute name="title">
@@ -152,7 +152,7 @@
                <x>0</x>
                <y>0</y>
                <width>102</width>
-               <height>94</height>
+               <height>384</height>
               </rect>
              </property>
              <attribute name="label">

@@ -7,7 +7,7 @@ std::vector<Point> Cal::getPointsList() const
 
 void Cal::setPointsList(const std::vector<Point> &newPointsList)
 {
-    pointsList = newPointsList;
+    this->pointsList = newPointsList;
 }
 
 Point Cal::findFirstPoint() const

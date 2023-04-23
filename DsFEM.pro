@@ -40,7 +40,6 @@ SOURCES += \
     Model/paintwidget.cpp \
     Model/rect.cpp \
     Model/shape.cpp \
-    include/qcustomplot.cpp \
     main.cpp \
     mainwindow.cpp
 
@@ -77,7 +76,6 @@ HEADERS += \
     Model/rect.h \
     Model/shape.h \
     header.h \
-    include/qcustomplot.h \
     mainwindow.h
 
 FORMS += \

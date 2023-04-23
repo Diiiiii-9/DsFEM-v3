@@ -12,17 +12,17 @@ class CalPoly
 {
 
 private:
-    int x;  //
-    int y;
+    double x;  //
+    double y;
     std::vector< Point > pointList;
 
 public:
-    CalPoly(int x, int y);
+    CalPoly(double x, double y);
     void AddDirectedLine(Point nextPoint);
     std::vector<Point > getPointList() const;
     void AddPointBFThis(int position, Point addPoint);
-    int getX() const;
-    int getY() const;
+    double getX() const;
+    double getY() const;
     Point findFirstPoint() const;
 };
 

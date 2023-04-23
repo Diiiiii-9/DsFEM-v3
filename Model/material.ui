@@ -28,7 +28,11 @@
       </widget>
      </item>
      <item row="0" column="1">
-      <widget class="QLineEdit" name="densityLineEdit"/>
+      <widget class="QLineEdit" name="densityLineEdit">
+       <property name="text">
+        <string>0</string>
+       </property>
+      </widget>
      </item>
      <item row="1" column="0">
       <widget class="QLabel" name="youngSModulusLabel">
@@ -38,7 +42,11 @@
       </widget>
      </item>
      <item row="1" column="1">
-      <widget class="QLineEdit" name="youngSModulusLineEdit"/>
+      <widget class="QLineEdit" name="youngSModulusLineEdit">
+       <property name="text">
+        <string>1</string>
+       </property>
+      </widget>
      </item>
      <item row="2" column="0">
       <widget class="QLabel" name="poissonSRatioLabel">
@@ -48,7 +56,11 @@
       </widget>
      </item>
      <item row="2" column="1">
-      <widget class="QLineEdit" name="poissonSRatioLineEdit"/>
+      <widget class="QLineEdit" name="poissonSRatioLineEdit">
+       <property name="text">
+        <string>0.3</string>
+       </property>
+      </widget>
      </item>
      <item row="3" column="0">
       <widget class="QLabel" name="gravityOrNotLabel">
@@ -68,6 +80,9 @@
       <widget class="QRadioButton" name="radioButton_noGrav">
        <property name="text">
         <string>no gravity</string>
+       </property>
+       <property name="checked">
+        <bool>true</bool>
        </property>
       </widget>
      </item>

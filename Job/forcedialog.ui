@@ -36,7 +36,11 @@
       </widget>
      </item>
      <item row="0" column="1">
-      <widget class="QLineEdit" name="forceXLineEdit"/>
+      <widget class="QLineEdit" name="forceXLineEdit">
+       <property name="text">
+        <string>0.2</string>
+       </property>
+      </widget>
      </item>
      <item row="1" column="0">
       <widget class="QLabel" name="forceYLabel">
@@ -46,7 +50,11 @@
       </widget>
      </item>
      <item row="1" column="1">
-      <widget class="QLineEdit" name="forceYLineEdit"/>
+      <widget class="QLineEdit" name="forceYLineEdit">
+       <property name="text">
+        <string>0.2</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>

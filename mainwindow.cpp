@@ -39,8 +39,6 @@ extern "C"
 #include "Job/boundcondition.h"
 #include "Job/job.h"
 
-#include "include/qcustomplot.h"
-
 //极小值
 #define epsilon 1e-6
 #define PI 3.14159265
@@ -202,7 +200,7 @@ void MainWindow::on_actionOpen_Model_triggered()
             QMessageBox::critical(this, "ERROR", "Something wrong with the file. Please check it twice.");
 
         // 4.3 获取文件中的四个坐标值，存入新创建的Shape的子对象中
-        int sx, sy, ex, ey;
+        double sx, sy, ex, ey;
         in >> sx >> sy >> ex >> ey;
         newShape->setStart(QPoint(sx, sy));
         newShape->setEnd(QPoint(ex, ey));
@@ -291,7 +289,7 @@ void MainWindow::on_pushButton_InputData_clicked()
                 QMessageBox::critical(this, "ERROR", "Something wrong with the file. Please check it twice.");
 
             // 4.3 获取文件中的四个坐标值，存入新创建的Shape的子对象中
-            int sx, sy, ex, ey;
+            double sx, sy, ex, ey;
             in >> sx >> sy >> ex >> ey;
             newShape->setStart(QPoint(sx, sy));
             newShape->setEnd(QPoint(ex, ey));
@@ -309,17 +307,17 @@ void MainWindow::on_pushButton_InputData_clicked()
 //determine if a piont is on line segement
 bool MainWindow::isPointOnLine(Point start, Point end, Point point)
 {
-    int crossproduct = (point.y- start.y) * (end.x - start.x) - (point.x - start.x) * (end.y - start.y);
+    double crossproduct = (point.y- start.y) * (end.x - start.x) - (point.x - start.x) * (end.y - start.y);
 
     // compare versus epsilon for floating point values, or != 0 if using integers
     if (abs(crossproduct) > epsilon)
         return false;
 
-    int dotproduct = (point.x - start.x) * (end.x - start.x) + (point.y - start.y)*(end.y - start.y);
+    double dotproduct = (point.x - start.x) * (end.x - start.x) + (point.y - start.y)*(end.y - start.y);
     if (dotproduct < 0)
         return false;
 
-    int squaredlengthba = (end.x - start.x)*(end.x - start.x) + (end.y - start.y)*(end.y - start.y);
+    double squaredlengthba = (end.x - start.x)*(end.x - start.x) + (end.y - start.y)*(end.y - start.y);
     if (dotproduct > squaredlengthba)
         return false;
 
@@ -333,7 +331,7 @@ void MainWindow::on_pushButton_runModel_clicked()
 
     //to determine if the point is the start point
     bool firstPoint = true;
-    pair<int, int> tmpPair;
+    pair<double, double> tmpPair;
     CalPoly *newOne;
     CalCircle *newCircle;
 
@@ -349,14 +347,14 @@ void MainWindow::on_pushButton_runModel_clicked()
             if(!firstPoint)
             {
                 //new starter
-                if(tmpPair != make_pair(start.x(),start.y()))
+                if ((tmpPair.first - start.x()) > epsilon || (tmpPair.first - start.y()) > epsilon )
                 {
                     polyPointVector.push_back(*newOne);
                     firstPoint = true;
                 }
                 else
                 {
-                    Point point {end.x(),end.y()};
+                    Point point {static_cast<double>(end.x()),static_cast<double>(end.y())};
                     newOne->AddDirectedLine(point);
                     tmpPair = make_pair(end.x(),end.y());
                     continue;
@@ -366,7 +364,7 @@ void MainWindow::on_pushButton_runModel_clicked()
 
             //for those first point of the poly
             newOne = new CalPoly(start.x(),start.y());
-            Point _point {start.x(),start.y()};
+            Point _point {static_cast<double>(start.x()),static_cast<double>(start.y())};
             newOne->AddDirectedLine(_point);
             tmpPair = make_pair(end.x(),end.y());
             firstPoint = false;
@@ -375,7 +373,7 @@ void MainWindow::on_pushButton_runModel_clicked()
         else if(shape->shapeName == "Rect")
         {
 
-            int sx, sy, ex, ey;
+            double sx, sy, ex, ey;
 
             sx = start.x();
             sy = start.y();
@@ -396,7 +394,7 @@ void MainWindow::on_pushButton_runModel_clicked()
         }
         else if(shape->shapeName == "Circle")
         {
-            int r = sqrt(pow(start.x()-end.x(), 2) + pow(start.y()-end.y(), 2));
+            double r = sqrt(pow(start.x()-end.x(), 2) + pow(start.y()-end.y(), 2));
             newCircle = new CalCircle(start.x(),start.y(),r);
             circlePointVector.push_back(*newCircle);
         }
@@ -450,8 +448,8 @@ void MainWindow::on_pushButton_nodeSetting_clicked()
                 continue;
             }
             bool ok1, ok2;
-            int x = parts.at(0).toInt(&ok1);
-            int y = parts.at(1).toInt(&ok2);
+            double x = parts.at(0).toDouble(&ok1);
+            double y = parts.at(1).toDouble(&ok2);
             if (!ok1 || !ok2) {
                 qWarning("Failed to parse line: %s", qPrintable(line));
                 continue;
@@ -476,7 +474,7 @@ void MainWindow::on_pushButton_nodeSetting_clicked()
             // 1. If Circle
             for(itCircle = circlePointVector.begin(); itCircle < circlePointVector.end() && !findShape; itCircle++)
             {
-                int length = sqrt(pow(itCircle->getX()-itPoint->x, 2) + pow(itCircle->getY()-itPoint->y, 2));
+                double length = sqrt(pow(itCircle->getX()-itPoint->x, 2) + pow(itCircle->getY()-itPoint->y, 2));
 
                 //point is on this circle
                 if(abs(itCircle->getR() - length) < epsilon)
@@ -613,15 +611,17 @@ void MainWindow::writeToMeshFile()
 
     }
     //2. Circle
-    for (CalCircle circle : circlePointVector) {
+    for (CalCircle &circle : circlePointVector) {
 //        Point centre = circle.getCentre();
-        int r = circle.getR();
+        double x = circle.getX();
+        double y = circle.getY();
+        double r = circle.getR();
 
-        int numOfCir = 2*PI*r / quadElement;
+        int numOfCir = 2*PI*r / gloabalElementSize;
         vector<double> points = circle.addNPointsEvenly(numOfCir);
 
         for (double point : points) {
-            out << cos(point) << ", " << sin(point) << "\r\n";
+            out << x + r*cos(point) << ", " << y + r*sin(point) << "\r\n";
         }
 
         Cal *cal = new Cal();
@@ -643,13 +643,6 @@ void MainWindow::writeToMeshFile()
         judgePoints.push_back(cal.findFirstPoint());
     }
 
-//    for (CalPoly poly : polyPsointVector) {
-//        judgePoints.push_back(poly.findFirstPoint());
-//    }
-//    for (CalCircle circle : circlePointVector) {
-//        judgePoints.push_back(circle.findFirstPoint());
-//    }
-
     int InterBCount = 0;
     int ExterBCount = 0;
 
@@ -664,7 +657,7 @@ void MainWindow::writeToMeshFile()
 
         for (int i = 0; i < _judgePoints.size(); ++i) {
             Point point = _judgePoints.at(i);
-            if(_point.x == point.x && _point.y == point.y){
+            if(abs(_point.x - point.x) < epsilon && abs(_point.y - point.y) < epsilon){
                 _judgePoints.erase(_judgePoints.begin()+i);
                 break;
             }
@@ -767,42 +760,6 @@ void MainWindow::on_pushButton_runMesh_clicked()
     QByteArray array = fileName.toLocal8Bit();
     char* buffer = array.data();
     mesh(buffer);
-
-    // use script to show picture
-
-//    QProcess *process = new QProcess(this);
-
-//    QStringList args;
-//    args << "mesh_outpy.txt" << "meshplot.png";
-//    QString scriptPath = QDir::currentPath() + "/plot_mesh.py";
-//    int reply = process->execute("python", QStringList() << scriptPath << args);
-//    args << scriptPath <<"mesh_outpy.txt" << "meshplot.png";
-//    process->start("python", args);
-//********************************************************************
-//    QStringList args;
-//    args << "mesh_outpy.txt" << "meshplot.png";
-//    process->execute("./dist/plot_mesh.exe", args);
-//********************************************************************
-//    process->start("C:\\Users\\Diiiiii\\AppData\\Local\\Programs\\Python\\Python310\\python.exe", args);
-//    int reply = process->execute(string);
-
-//    if (!process->waitForFinished()) {
-//        // Handle error
-//        qDebug() << "error with process picture";
-//    }
-
-//    QByteArray outputData = process->readAllStandardOutput();
-//    qDebug() << outputData; // Print the output data to the console
-
-//    // Create a new ResizablePixmapLabel and set the pixmap
-//    ResizablePixmapLabel *label = new ResizablePixmapLabel(this);
-//    QPixmap pixmap("meshplot.png");
-//    label->setPixmap(pixmap);
-
-    // Add the label to the layout
-//    ui->horizontalLayout_mesh->addWidget(label);
-
-    //label->show();
 
     // show nodes and lines on Job widget
     QString out_filename = "mesh_output.txt";
@@ -909,30 +866,6 @@ void MainWindow::on_pushButton_job_clicked()
 
 }
 
-QVector<Triangle> calculateTriangles(const QVector<QPointF>& nodesDisplace, const QVector<QString>& tris, const QVector<double>& misesStress) {
-    QVector<Triangle> triangles(tris.size());
-
-    for (int i = 0; i < tris.size(); i++) {
-
-        QStringList indices = tris[i].split(" ");
-
-        int index1 = indices[0].toInt();
-        int index2 = indices[1].toInt();
-        int index3 = indices[2].toInt();
-
-        QPointF A = nodesDisplace[index1];
-        QPointF B = nodesDisplace[index2];
-        QPointF C = nodesDisplace[index3];
-
-        QPointF center = (A + B + C) / 3.0;
-
-        double stress = misesStress[i];
-
-        triangles[i] = { center, stress };
-    }
-
-    return triangles;
-}
 
 QColor getColorForMisesStress(double misesStress, double minMisesStress, double maxMisesStress) {
 
@@ -949,7 +882,10 @@ QColor getColorForMisesStress(double misesStress, double minMisesStress, double 
 
     // Return the color
     return QColor(red, green, blue);
+
 }
+
+
 
 
 void MainWindow::showFinalChart(QString outFile)
@@ -983,39 +919,86 @@ void MainWindow::showFinalChart(QString outFile)
         in >> misesStress[i];
     }
 
+    double minMisesStress = misesStress[0];
+    double maxMisesStress = misesStress[0];
+
+    for (int i = 1; i < misesStress.size(); i++) {
+        if (misesStress[i] < minMisesStress) {
+            minMisesStress = misesStress[i];
+        }
+        if (misesStress[i] > maxMisesStress) {
+            maxMisesStress = misesStress[i];
+        }
+    }
+
+
     // Store all data
     //QVector<Triangle> triangles = calculateTriangles(nodesDisplace, tris, misesStress);
 
     //********************************* read finish ************************************//
 
-    // Create plot
-    QCustomPlot *customPlot = new QCustomPlot();
-    customPlot->setInteractions(QCP::iRangeDrag|QCP::iRangeZoom); // this will also allow rescaling the color scale by dragging/zooming
-    customPlot->axisRect()->setupFullAxesBox(true);
-    customPlot->xAxis->setLabel("x");
-    customPlot->yAxis->setLabel("y");
+    QChart *chart = new QChart();
 
-    // Create the color map and set its data
-    QCPColorMap *colorMap = new QCPColorMap(customPlot->xAxis, customPlot->yAxis);
-    QCPColorMapData *data = new QCPColorMapData()
-    colorMap->setData(tris, misesStress);
-    // Set the color gradient and color scale
-    colorMap->setGradient(QCPColorGradient::gpJet);
-    QCPColorScale *colorScale = new QCPColorScale(customPlot);
-    colorScale->setDataRange(QCPRange(0, 100)); // Set the range of stress values
-    customPlot->plotLayout()->addElement(0, 1, colorScale); // Add the color scale to the plot
 
-    // Add the color map to the plot and set the x, y coordinates of each triangle
-    colorMap->setInterpolate(false); // Use flat shading
+    // Loop through the triangles and create a QPolygonF object for each triangle, with the points
+    // of the triangle as vertices. Set the fill color of the polygon based on the stress value.
+
     for (int i = 0; i < tris.size(); i++) {
-        QVector<double> x(3), y(3);
+        QLineSeries *series = new QLineSeries();
+        QLineSeries *series_zero = new QLineSeries();
+        //QPolygonF triangle;
         for (int j = 0; j < 3; j++) {
-            x[j] = nodes[tris[i][j]].x();
-            y[j] = nodes[tris[i][j]].y();
+            QPointF node = nodes[tris[i][j]];
+            *series << node;
         }
-        colorMap->setCell(i, x, y);
+        QColor color = getColorForMisesStress(misesStress[i], minMisesStress, maxMisesStress);
+
+        QAreaSeries *seriesArea = new QAreaSeries(series, series_zero);
+        //seriesArea->setName()
+        QPen pen(Qt::black);
+        pen.setWidth(1);
+        seriesArea->setPen(pen);
+
+        seriesArea->setColor(color);
+        chart->addSeries(seriesArea);
     }
-    customPlot->rescaleAxes(); // Rescale the axes to fit the data
-    customPlot->replot(); // Redraw the plot
+
+    chart->setTitle("Von Mises Stress");
+    chart->legend()->hide();
+    chart->createDefaultAxes();
+
+    QChartView *chartView = new QChartView(chart);
+    chartView->setRenderHint(QPainter::Antialiasing);
+
+    ui->horizontalLayout_Vis->addWidget(chartView);
+
+
+    // ******************************* Create a color bar ***********************************
+
+    // Create a vertical layout
+    QVBoxLayout* verticalLayout_label = new QVBoxLayout();
+
+    // Create a linear gradient that spans the Mises stress range
+    QLinearGradient gradient(0, 0, 0, 300);
+    gradient.setColorAt(0.0, getColorForMisesStress(minMisesStress, minMisesStress, maxMisesStress));
+    gradient.setColorAt(1.0, getColorForMisesStress(maxMisesStress, minMisesStress, maxMisesStress));
+
+    // Create a color bar widget and set the gradient as its background
+    QLabel* colorBar = new QLabel();
+    colorBar->setFixedSize(30, 300);
+    colorBar->setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Preferred); // Set size policy
+    colorBar->setAutoFillBackground(true);
+    QPalette palette;
+    palette.setBrush(QPalette::Window, gradient);
+    colorBar->setPalette(palette);
+
+    QLabel* min = new QLabel(QString::number(minMisesStress));
+    QLabel* max = new QLabel(QString::number(maxMisesStress));
+
+    verticalLayout_label->addWidget(min);
+    verticalLayout_label->addWidget(colorBar);
+    verticalLayout_label->addWidget(max);
+
+    ui->horizontalLayout_Vis->addItem(verticalLayout_label);
 
 }

@@ -6,12 +6,12 @@ std::vector<Point > CalPoly::getPointList() const
     return pointList;
 }
 
-int CalPoly::getX() const
+double CalPoly::getX() const
 {
     return x;
 }
 
-int CalPoly::getY() const
+double CalPoly::getY() const
 {
     return y;
 }
@@ -21,7 +21,7 @@ Point CalPoly::findFirstPoint() const
     return pointList.front();
 }
 
-CalPoly::CalPoly(int x,int y)
+CalPoly::CalPoly(double x,double y)
 {
     this->x = x;
     this->y = y;

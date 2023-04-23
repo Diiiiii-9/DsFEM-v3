@@ -74,8 +74,8 @@ void NumToPlot::on_pushButton_addCircle_clicked()
     QString data_line = QString("Circle") + " "
             + QString::number(x1) + " "
             + QString::number(y1) + " "
-            + QString::number(r) + " "
-            + QString::number(0);
+            + QString::number(x1+r) + " "
+            + QString::number(y1);
 
     QListWidgetItem *item = new QListWidgetItem(data_line);
     ui->listWidget->addItem(item);
