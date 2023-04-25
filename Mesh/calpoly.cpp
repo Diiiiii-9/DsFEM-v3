@@ -1,7 +1,7 @@
 #include "calpoly.h"
 #include <utility>
 
-std::vector<Point > CalPoly::getPointList() const
+std::vector<Point> CalPoly::getPointList() const
 {
     return pointList;
 }

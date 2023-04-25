@@ -243,6 +243,8 @@ void MainWindow::on_actionDelete_triggered()
 {
     paintWidget->shapeList.clear();
     paintWidget->update();
+    bound = new BoundCondition(this);
+
 }
 
 void MainWindow::on_pushButton_InputData_clicked()
@@ -304,7 +306,7 @@ void MainWindow::on_pushButton_InputData_clicked()
     }
 }
 
-//determine if a piont is on line segement
+//determine if a point is on line segement
 bool MainWindow::isPointOnLine(Point start, Point end, Point point)
 {
     double crossproduct = (point.y- start.y) * (end.x - start.x) - (point.x - start.x) * (end.y - start.y);
@@ -328,12 +330,16 @@ bool MainWindow::isPointOnLine(Point start, Point end, Point point)
 // Too hard to identify
 void MainWindow::on_pushButton_runModel_clicked()
 {
+    // Clear vector
+    circlePointVector.clear();
+    polyPointVector.clear();
+
 
     //to determine if the point is the start point
     bool firstPoint = true;
     pair<double, double> tmpPair;
-    CalPoly *newOne;
-    CalCircle *newCircle;
+    CalPoly *newOne = nullptr;
+    CalCircle *newCircle = nullptr;
 
 
     // 1. store all point info (Line)
@@ -404,6 +410,49 @@ void MainWindow::on_pushButton_runModel_clicked()
         }
 
     }
+
+    // Delete the previous view if it exists
+    if (meshView != nullptr)
+    {
+        delete meshView;
+        meshView = nullptr;
+    }
+
+
+    // Create new view
+    meshScene = new QGraphicsScene;
+    meshView = new QGraphicsView(meshScene);
+
+    QPen pen(Qt::black, 2);
+    pen.setBrush(Qt::NoBrush);
+
+    for (const CalCircle &circle : circlePointVector) {
+        QGraphicsEllipseItem *_circle = new QGraphicsEllipseItem(circle.getX() - circle.getR(),
+                                                                 circle.getY() - circle.getR(),
+                                                                 circle.getR()*2,
+                                                                 circle.getR()*2);
+        pen.setColor(Qt::red);
+        _circle->setPen(pen);
+        _circle->setBrush(Qt::transparent);
+        meshScene->addItem(_circle);
+    }
+
+    for (const CalPoly &poly : polyPointVector) {
+        QPolygonF polygonPoints;
+        std::vector<Point> points = poly.getPointList();
+
+        for (Point point : points) {
+            polygonPoints << QPointF(point.x, point.y);
+        }
+
+        QGraphicsPolygonItem *polygon  = new QGraphicsPolygonItem(polygonPoints);
+        pen.setColor(Qt::blue);
+        polygon->setPen(pen);
+        polygon->setBrush(Qt::transparent);
+        meshScene->addItem(polygon);
+    }
+
+    ui->horizontalLayout_mesh->addWidget(meshView);
 
     int currentIndex = ui->tabWidget->currentIndex();
     int nextIndex = (currentIndex + 1) % ui->tabWidget->count(); // Wrap around if at the end
@@ -764,9 +813,16 @@ void MainWindow::on_pushButton_runMesh_clicked()
     // show nodes and lines on Job widget
     QString out_filename = "mesh_output.txt";
 
-    ChartView *view = bound->meshPlot(out_filename);
+    // Delete the previous view if it exists
+    if (jobView != nullptr)
+    {
+        delete jobView;
+        jobView = nullptr;
+    }
+
+    jobView = bound->meshPlot(out_filename);
     this->installEventFilter(bound);
-    ui->horizontalLayout_job->addWidget(view);
+    ui->horizontalLayout_job->addWidget(jobView);
 
     int currentIndex = ui->tabWidget->currentIndex();
     int nextIndex = (currentIndex + 1) % ui->tabWidget->count(); // Wrap around if at the end
@@ -855,6 +911,9 @@ void MainWindow::on_pushButton_job_clicked()
     job = new Job();
     job->job_writeToFile(inFile.toStdString().c_str(), outFile.toStdString().c_str());
 
+
+
+
     // Show in vision
     this->showFinalChart(outFile);
 
@@ -884,8 +943,6 @@ QColor getColorForMisesStress(double misesStress, double minMisesStress, double 
     return QColor(red, green, blue);
 
 }
-
-
 
 
 void MainWindow::showFinalChart(QString outFile)
@@ -967,16 +1024,24 @@ void MainWindow::showFinalChart(QString outFile)
     chart->legend()->hide();
     chart->createDefaultAxes();
 
-    QChartView *chartView = new QChartView(chart);
-    chartView->setRenderHint(QPainter::Antialiasing);
+    // Delete the previous view if it exists
+    if (visChartView != nullptr)
+    {
+        delete visChartView;
+        visChartView = nullptr;
+    }
 
-    ui->horizontalLayout_Vis->addWidget(chartView);
+    visChartView = new QChartView(chart);
+    visChartView->setRenderHint(QPainter::Antialiasing);
+
+    ui->horizontalLayout_Vis->addWidget(visChartView);
 
 
     // ******************************* Create a color bar ***********************************
 
     // Create a vertical layout
     QVBoxLayout* verticalLayout_label = new QVBoxLayout();
+    verticalLayout_label->setAlignment(Qt::AlignCenter);
 
     // Create a linear gradient that spans the Mises stress range
     QLinearGradient gradient(0, 0, 0, 300);
@@ -991,14 +1056,15 @@ void MainWindow::showFinalChart(QString outFile)
     QPalette palette;
     palette.setBrush(QPalette::Window, gradient);
     colorBar->setPalette(palette);
+    //colorBar->show();
 
-    QLabel* min = new QLabel(QString::number(minMisesStress));
-    QLabel* max = new QLabel(QString::number(maxMisesStress));
+    QLabel* min = new QLabel("MIN:" + QString::number(minMisesStress));
+    QLabel* max = new QLabel("MAX:" + QString::number(maxMisesStress));
 
     verticalLayout_label->addWidget(min);
     verticalLayout_label->addWidget(colorBar);
     verticalLayout_label->addWidget(max);
 
-    ui->horizontalLayout_Vis->addItem(verticalLayout_label);
+    ui->horizontalLayout_Vis->addLayout(verticalLayout_label);
 
 }

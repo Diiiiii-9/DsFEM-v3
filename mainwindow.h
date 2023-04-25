@@ -57,14 +57,14 @@ private slots:
 private:
 
     Ui::MainWindow *ui;
-    PaintWidget *paintWidget;
-    BoundCondition *bound;
-    Job *job;
-    QLabel *_label;
+    PaintWidget *paintWidget = nullptr;
+    BoundCondition *bound = nullptr;
+    Job *job = nullptr;
+    QLabel *_label = nullptr;
     int previousIndex = 0;
-    double density;
-    double e_modulus;
-    double poisson;
+    double density = NULL;
+    double e_modulus = NULL;;
+    double poisson = NULL;;
     std::vector<CalCircle> circlePointVector;   //to store circle
     std::vector<CalPoly> polyPointVector;       //to store line&rect
     bool isPointOnLine(Point start, Point end, Point point);
@@ -80,6 +80,11 @@ private:
      * 5----Distributed Force
     */
     int boundFlag = 0;
+
+    QGraphicsScene *meshScene = nullptr;
+    QGraphicsView *meshView = nullptr;
+    ChartView *jobView = nullptr;
+    QChartView *visChartView = nullptr;
 };
 
 

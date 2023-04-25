@@ -26,8 +26,6 @@ BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
 {
     nodeSeries = new QScatterSeries();
 
-    //view->setToolTip("X: %f, Y: %f");
-
     // Connect the pointHovered signal of the chart to a slot that updates the tooltip
     QObject::connect(nodeSeries, &QXYSeries::hovered, [=](const QPointF& point, bool state) {
         if (state) {
@@ -41,52 +39,48 @@ BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
         int index = nodeSeries->points().indexOf(point);
         qDebug() << "index " << index;
 
+//        // Create a new pen with the desired color and width
+//        QPen pen(Qt::red, 5);
+
+//        // Get the existing pen for the selected point and modify it
+//        QPen oldPen = nodeSeries->pen(index);
+//        pen.setWidth(oldPen.width()); // keep the same width
+//        nodeSeries->setPen(index, pen);
+
         qDebug() << "boundFlag " << boundFlag;
         switch (boundFlag) {
         case 3:
         {
             HorizonConstraint *newBound = new HorizonConstraint();
             newBound->writeBound(index);
-//            nodeSeries->setSelectedColor(Qt::red);
-            //qDebug() << nodeSeries->
-//            _color = newBound->color;
             break;
         }
         case 2:
         {
             VerticalConstraint *newBound = new VerticalConstraint();
             newBound->writeBound(index);
-//            nodeSeries->setSelectedColor(Qt::blue);
-//            _color = newBound->color;
             break;
         }
         case 1:
         {
             FixedConstraints *newBound = new FixedConstraints();
             newBound->writeBound(index);
-//            nodeSeries->setSelectedColor(Qt::green);
-//            _color = newBound->color;
             break;
         }
         case 4:
         {
             PointForce *newBound = new PointForce();
             newBound->writeBound(index);
-//            nodeSeries->setSelectedColor(Qt::white);
-//            _color = newBound->color;
             break;
         }
         case 5:
         {
-            //_color = newBound->color;
-
+            // Handle other cases here
+            break;
         }
         default:
             break;
         }
-
-
-
     });
 
 
