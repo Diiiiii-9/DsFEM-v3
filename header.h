@@ -7,7 +7,7 @@
 
 
 struct Point {
-    double x, y;
+    float x, y;
 };
 
 struct line {

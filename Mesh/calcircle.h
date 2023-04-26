@@ -5,29 +5,23 @@
 #include <vector>
 #include "header.h"
 
-//typedef struct Interval
-//{
-//    double length;
-//    std::pair<double,double> pointBetween;
-//}Interval;
-
 class CalCircle
 {
 private:
-    double x;
-    double y;
-    double r;
-    std::vector<double> points;
+    float x;
+    float y;
+    float r;
+    std::vector<float> points;
 
 public:
-    CalCircle(double x,double y,double r);
-    std::vector<double> getPoints() const;
-    void setPoints(const std::vector<double > &newPoints);
-    void addPoints(double newPoint);
-    std::vector<double> addNPointsEvenly(int N);
-    double getX() const;
-    double getY() const;
-    double getR() const;
+    CalCircle(float x,float y,float r);
+    std::vector<float> getPoints() const;
+    void setPoints(const std::vector<float> &newPoints);
+    void addPoints(float newPoint);
+    std::vector<float> addNPointsEvenly(int N);
+    float getX() const;
+    float getY() const;
+    float getR() const;
     Point findFirstPoint() const;
     std::vector<Point> getPointsbyPoint() const;
 

@@ -45,7 +45,7 @@ extern "C"
 
 struct Triangle {
     QPointF center;
-    double stress;
+    float stress;
 };
 
 MainWindow::MainWindow(QWidget *parent)
@@ -54,16 +54,13 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
+//    mousePosLabel = new QLabel(this);
+//    statusBar()->addPermanentWidget(mousePosLabel);
+
     paintWidget = new PaintWidget(this);
     bound = new BoundCondition(this);
 
-    _label = new QLabel(this);
-    ui->statusbar->addWidget(_label);
-    /** Note: if you used the QMainWindow, you must both setMouseTracking true in QMainWindow class and centralWidget */
-    setMouseTracking(true);
-    ui->centralwidget->setMouseTracking(true);
-
-    ui->verticalLayout_Model->addWidget(paintWidget);
+    ui->horizontalLayout_model->addWidget(paintWidget);
 
     // 连接 MainWindow发出的changeCurrentShape信号与 paintWidget的setCurrentShape槽
     connect(this, SIGNAL(changeCurrentShape(Shape::Code)), paintWidget, SLOT(setCurrentShape(Shape::Code)));
@@ -76,15 +73,15 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-//************************** Model Start *******************************
-
-void MainWindow::mouseMoveEvent(QMouseEvent *event)
+void MainWindow::onMouseMoved()
 {
-    QString text;
-    text = QString("X:%1 Y:%2").arg(event->pos().x()).arg(event->pos().y());
-    /** Update the info text */
-    _label->setText(text);
+    QPoint pos = QCursor::pos();
+    QString text = QString("X: %1, Y: %2").arg(pos.x()).arg(pos.y());
+    mousePosLabel->setText(text);
 }
+
+
+//************************** Model Start *******************************
 
 //Show material widget
 void MainWindow::on_pushButton_Material_clicked()
@@ -200,7 +197,7 @@ void MainWindow::on_actionOpen_Model_triggered()
             QMessageBox::critical(this, "ERROR", "Something wrong with the file. Please check it twice.");
 
         // 4.3 获取文件中的四个坐标值，存入新创建的Shape的子对象中
-        double sx, sy, ex, ey;
+        float sx, sy, ex, ey;
         in >> sx >> sy >> ex >> ey;
         newShape->setStart(QPoint(sx, sy));
         newShape->setEnd(QPoint(ex, ey));
@@ -291,7 +288,7 @@ void MainWindow::on_pushButton_InputData_clicked()
                 QMessageBox::critical(this, "ERROR", "Something wrong with the file. Please check it twice.");
 
             // 4.3 获取文件中的四个坐标值，存入新创建的Shape的子对象中
-            double sx, sy, ex, ey;
+            float sx, sy, ex, ey;
             in >> sx >> sy >> ex >> ey;
             newShape->setStart(QPoint(sx, sy));
             newShape->setEnd(QPoint(ex, ey));
@@ -309,17 +306,17 @@ void MainWindow::on_pushButton_InputData_clicked()
 //determine if a point is on line segement
 bool MainWindow::isPointOnLine(Point start, Point end, Point point)
 {
-    double crossproduct = (point.y- start.y) * (end.x - start.x) - (point.x - start.x) * (end.y - start.y);
+    float crossproduct = (point.y- start.y) * (end.x - start.x) - (point.x - start.x) * (end.y - start.y);
 
     // compare versus epsilon for floating point values, or != 0 if using integers
     if (abs(crossproduct) > epsilon)
         return false;
 
-    double dotproduct = (point.x - start.x) * (end.x - start.x) + (point.y - start.y)*(end.y - start.y);
+    float dotproduct = (point.x - start.x) * (end.x - start.x) + (point.y - start.y)*(end.y - start.y);
     if (dotproduct < 0)
         return false;
 
-    double squaredlengthba = (end.x - start.x)*(end.x - start.x) + (end.y - start.y)*(end.y - start.y);
+    float squaredlengthba = (end.x - start.x)*(end.x - start.x) + (end.y - start.y)*(end.y - start.y);
     if (dotproduct > squaredlengthba)
         return false;
 
@@ -337,7 +334,7 @@ void MainWindow::on_pushButton_runModel_clicked()
 
     //to determine if the point is the start point
     bool firstPoint = true;
-    pair<double, double> tmpPair;
+    pair<float, float> tmpPair;
     CalPoly *newOne = nullptr;
     CalCircle *newCircle = nullptr;
 
@@ -360,7 +357,7 @@ void MainWindow::on_pushButton_runModel_clicked()
                 }
                 else
                 {
-                    Point point {static_cast<double>(end.x()),static_cast<double>(end.y())};
+                    Point point {static_cast<float>(end.x()),static_cast<float>(end.y())};
                     newOne->AddDirectedLine(point);
                     tmpPair = make_pair(end.x(),end.y());
                     continue;
@@ -370,7 +367,7 @@ void MainWindow::on_pushButton_runModel_clicked()
 
             //for those first point of the poly
             newOne = new CalPoly(start.x(),start.y());
-            Point _point {static_cast<double>(start.x()),static_cast<double>(start.y())};
+            Point _point {static_cast<float>(start.x()),static_cast<float>(start.y())};
             newOne->AddDirectedLine(_point);
             tmpPair = make_pair(end.x(),end.y());
             firstPoint = false;
@@ -379,7 +376,7 @@ void MainWindow::on_pushButton_runModel_clicked()
         else if(shape->shapeName == "Rect")
         {
 
-            double sx, sy, ex, ey;
+            float sx, sy, ex, ey;
 
             sx = start.x();
             sy = start.y();
@@ -400,7 +397,7 @@ void MainWindow::on_pushButton_runModel_clicked()
         }
         else if(shape->shapeName == "Circle")
         {
-            double r = sqrt(pow(start.x()-end.x(), 2) + pow(start.y()-end.y(), 2));
+            float r = sqrt(pow(start.x()-end.x(), 2) + pow(start.y()-end.y(), 2));
             newCircle = new CalCircle(start.x(),start.y(),r);
             circlePointVector.push_back(*newCircle);
         }
@@ -422,6 +419,11 @@ void MainWindow::on_pushButton_runModel_clicked()
     // Create new view
     meshScene = new QGraphicsScene;
     meshView = new QGraphicsView(meshScene);
+
+    // Flip the view vertically
+    QTransform transform;
+    transform.scale(1, -1);
+    meshView->setTransform(transform);
 
     QPen pen(Qt::black, 2);
     pen.setBrush(Qt::NoBrush);
@@ -497,8 +499,8 @@ void MainWindow::on_pushButton_nodeSetting_clicked()
                 continue;
             }
             bool ok1, ok2;
-            double x = parts.at(0).toDouble(&ok1);
-            double y = parts.at(1).toDouble(&ok2);
+            float x = parts.at(0).toFloat(&ok1);
+            float y = parts.at(1).toFloat(&ok2);
             if (!ok1 || !ok2) {
                 qWarning("Failed to parse line: %s", qPrintable(line));
                 continue;
@@ -523,14 +525,14 @@ void MainWindow::on_pushButton_nodeSetting_clicked()
             // 1. If Circle
             for(itCircle = circlePointVector.begin(); itCircle < circlePointVector.end() && !findShape; itCircle++)
             {
-                double length = sqrt(pow(itCircle->getX()-itPoint->x, 2) + pow(itCircle->getY()-itPoint->y, 2));
+                float length = sqrt(pow(itCircle->getX()-itPoint->x, 2) + pow(itCircle->getY()-itPoint->y, 2));
 
                 //point is on this circle
                 if(abs(itCircle->getR() - length) < epsilon)
                 {
                     //add points to the list
-                    double tan = (itCircle->getX()-itPoint->x) / (itCircle->getY()-itPoint->y);
-                    double arctan;
+                    float tan = (itCircle->getX()-itPoint->x) / (itCircle->getY()-itPoint->y);
+                    float arctan;
                     if(itPoint->x - itCircle->getX() == 0)
                     {
                         if(itPoint->y - itCircle->getY() > 0)
@@ -584,7 +586,7 @@ void MainWindow::on_pushButton_nodeSetting_clicked()
 
 }
 
-void writeBoundToFile(bool isReverse, int codeCounter, vector<Point> tmpPoint, int counter, double edgeRefine, QTextStream &out)
+void writeBoundToFile(bool isReverse, int codeCounter, vector<Point> tmpPoint, int counter, float edgeRefine, QTextStream &out)
 {
     if(!isReverse)
     {
@@ -622,7 +624,7 @@ void MainWindow::writeToMeshFile()
 
     //******************************* Mesh ***********************************
 
-    double gloabalElementSize = ui->elementSizeLineEdit->text().toDouble();
+    float gloabalElementSize = ui->elementSizeLineEdit->text().toFloat();
     int quadElement = 50;
     //Model can be within -10.0, -10.0, 1000.0, 1000.0
     QString boundingBox = "-10.0, -10.0, 1000.0, 1000.0";
@@ -662,14 +664,14 @@ void MainWindow::writeToMeshFile()
     //2. Circle
     for (CalCircle &circle : circlePointVector) {
 //        Point centre = circle.getCentre();
-        double x = circle.getX();
-        double y = circle.getY();
-        double r = circle.getR();
+        float x = circle.getX();
+        float y = circle.getY();
+        float r = circle.getR();
 
         int numOfCir = 2*PI*r / gloabalElementSize;
-        vector<double> points = circle.addNPointsEvenly(numOfCir);
+        vector<float> points = circle.addNPointsEvenly(numOfCir);
 
-        for (double point : points) {
+        for (float point : points) {
             out << x + r*cos(point) << ", " << y + r*sin(point) << "\r\n";
         }
 
@@ -926,15 +928,15 @@ void MainWindow::on_pushButton_job_clicked()
 }
 
 
-QColor getColorForMisesStress(double misesStress, double minMisesStress, double maxMisesStress) {
+QColor getColorForMisesStress(float misesStress, float minMisesStress, float maxMisesStress) {
 
     // Define the colors to use for the minimum and maximum values
     QColor minColor(Qt::blue);
     QColor maxColor(Qt::red);
 
     // Calculate the color based on the misesStress value
-    double valueRange = maxMisesStress - minMisesStress;
-    double valuePosition = (misesStress - minMisesStress) / valueRange;
+    float valueRange = maxMisesStress - minMisesStress;
+    float valuePosition = (misesStress - minMisesStress) / valueRange;
     int red = static_cast<int>((maxColor.red() - minColor.red()) * valuePosition + minColor.red());
     int green = static_cast<int>((maxColor.green() - minColor.green()) * valuePosition + minColor.green());
     int blue = static_cast<int>((maxColor.blue() - minColor.blue()) * valuePosition + minColor.blue());
@@ -964,10 +966,10 @@ void MainWindow::showFinalChart(QString outFile)
     QVector<QPointF> nodes = bound->getNodes();
     QVector<QVector<int>> tris = bound->getTris();
     QVector<QPointF> nodesDisplace(N);
-    QVector<double> misesStress(T);
+    QVector<float> misesStress(T);
 
     for (int i = 0; i < N; i++) {
-        double x, y;
+        float x, y;
         in >> x >> y;
         nodesDisplace[i] = QPointF(nodes.at(i).x() + x, nodes.at(i).y() + y);
     }
@@ -976,8 +978,8 @@ void MainWindow::showFinalChart(QString outFile)
         in >> misesStress[i];
     }
 
-    double minMisesStress = misesStress[0];
-    double maxMisesStress = misesStress[0];
+    float minMisesStress = misesStress[0];
+    float maxMisesStress = misesStress[0];
 
     for (int i = 1; i < misesStress.size(); i++) {
         if (misesStress[i] < minMisesStress) {
@@ -994,8 +996,11 @@ void MainWindow::showFinalChart(QString outFile)
 
     //********************************* read finish ************************************//
 
-    QChart *chart = new QChart();
 
+
+
+
+    QChart *chart = new QChart();
 
     // Loop through the triangles and create a QPolygonF object for each triangle, with the points
     // of the triangle as vertices. Set the fill color of the polygon based on the stress value.
@@ -1011,7 +1016,7 @@ void MainWindow::showFinalChart(QString outFile)
         QColor color = getColorForMisesStress(misesStress[i], minMisesStress, maxMisesStress);
 
         QAreaSeries *seriesArea = new QAreaSeries(series, series_zero);
-        //seriesArea->setName()
+        seriesArea->setName(QString::number(misesStress[i]));
         QPen pen(Qt::black);
         pen.setWidth(1);
         seriesArea->setPen(pen);
@@ -1035,6 +1040,30 @@ void MainWindow::showFinalChart(QString outFile)
     visChartView->setRenderHint(QPainter::Antialiasing);
 
     ui->horizontalLayout_Vis->addWidget(visChartView);
+
+
+    //********************************** Output Setting start **********************************//
+
+    ui->comboBox_visSet->addItem("No displacement");
+    ui->comboBox_visSet->addItem("With displacement");
+
+    connect(ui->comboBox_visSet, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int index){
+        if(index == 0) {
+            // User selected "No displacement"
+            qDebug() << "No displacement";
+
+
+        } else if(index == 1) {
+            // User selected "With displacement"
+            qDebug() << "With displacement";
+
+
+        }
+    });
+
+
+    //********************************** Output Setting end **********************************//
+
 
 
     // ******************************* Create a color bar ***********************************
@@ -1066,5 +1095,4 @@ void MainWindow::showFinalChart(QString outFile)
     verticalLayout_label->addWidget(max);
 
     ui->horizontalLayout_Vis->addLayout(verticalLayout_label);
-
 }

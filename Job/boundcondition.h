@@ -8,7 +8,6 @@
 
 typedef QHash<QXYSeries::PointConfiguration, QVariant> PointConfigurations;
 
-
 class BoundCondition : public QObject
 {
 
@@ -28,6 +27,11 @@ private:
     QVector<QString> tris;
     int numNodes = 0;
     int numTriangles = 0;
+
+    QMetaObject::Connection m_selectInitialPointConnection;
+    int m_selectedPointIndex = -1;
+    PointConfigurations m_selectedPointConfig;
+
 
 protected:
     // Handle mouse events in ChartView

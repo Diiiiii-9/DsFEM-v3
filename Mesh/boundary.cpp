@@ -55,7 +55,7 @@ bool Boundary::onLine(line l1, Point p)
 */
 int Boundary::direction(Point a, Point b, Point c)
 {
-    int val = (b.y - a.y) * (c.x - b.x)
+    float val = (b.y - a.y) * (c.x - b.x)
               - (b.x - a.x) * (c.y - b.y);
 
     if (val == 0)

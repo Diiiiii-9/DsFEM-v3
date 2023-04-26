@@ -15,6 +15,7 @@ struct PForce {
     float force_x;
     float force_y;
 };
+
 // Define the map to hold the elements
 std::map<int, PForce> pointForceMap;
 std::map<int, PConstraint> pointConstMap;
@@ -37,45 +38,59 @@ BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
     // Get the position of selected point
     QObject::connect(nodeSeries, &QXYSeries::clicked, nodeSeries, [&](const QPointF &point) {
         int index = nodeSeries->points().indexOf(point);
-        qDebug() << "index " << index;
 
-//        // Create a new pen with the desired color and width
-//        QPen pen(Qt::red, 5);
+//        nodeSeries->deselectAllPoints();
+//        nodeSeries->selectPoint(index);
+//        m_selectedPointIndex = index;
+//        m_selectedPointConfig = nodeSeries->pointConfiguration(index);
+//        PointConfigurations config = nodeSeries->pointConfiguration(index);
 
-//        // Get the existing pen for the selected point and modify it
-//        QPen oldPen = nodeSeries->pen(index);
-//        pen.setWidth(oldPen.width()); // keep the same width
-//        nodeSeries->setPen(index, pen);
-
-        qDebug() << "boundFlag " << boundFlag;
         switch (boundFlag) {
         case 3:
         {
             HorizonConstraint *newBound = new HorizonConstraint();
             newBound->writeBound(index);
+
+//            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::yellow);
+//            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
+
             break;
         }
         case 2:
         {
             VerticalConstraint *newBound = new VerticalConstraint();
             newBound->writeBound(index);
+
+//            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::blue);
+//            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
+
             break;
         }
         case 1:
         {
             FixedConstraints *newBound = new FixedConstraints();
             newBound->writeBound(index);
+
+//            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::red);
+//            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
+
             break;
         }
         case 4:
         {
             PointForce *newBound = new PointForce();
             newBound->writeBound(index);
+
+//            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::green);
+//            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
+
             break;
         }
         case 5:
         {
-            // Handle other cases here
+//            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::green);
+//            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
+
             break;
         }
         default:
@@ -158,7 +173,6 @@ bool BoundCondition::eventFilter(QObject* obj, QEvent* event)
         if (rubberBand->isVisible())
         {
             // Update selection
-//            rubberBand->setGeometry(QRect(selectionStartPoint.toPoint(), mouseEvent->pos()).normalized());
             rubberBand->setGeometry(QRect(selectionStartPoint.toPoint(), view->mapFromGlobal(mouseEvent->globalPosition()).toPoint()).normalized());
             return true;
         }
@@ -171,11 +185,8 @@ bool BoundCondition::eventFilter(QObject* obj, QEvent* event)
         if (mouseEvent->button() == Qt::LeftButton)
         {
             // End selection
-//            selectionEndPoint = mouseEvent->pos();
             selectionEndPoint = view->mapFromGlobal(mouseEvent->globalPosition());
             rubberBand->hide();
-
-//            qDebug() << selectionEndPoint;
 
             // If the mode is not distribute force
             if(boundFlag != 5)
@@ -185,8 +196,6 @@ bool BoundCondition::eventFilter(QObject* obj, QEvent* event)
             // Determine selection rectangle
             QChart* chart = view->chart(); // Get a pointer to the QChart object displayed in the QChartView
             QRect selectionRect = QRect(chart->mapToValue(selectionStartPoint).toPoint(), chart->mapToValue(selectionEndPoint).toPoint()).normalized();
-
-//            qDebug() << selectionRect;
 
             QSet<QPair<int, int>> processedLines; // Keep track of the processed lines
 

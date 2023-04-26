@@ -5,28 +5,28 @@
 #define PI 3.14159265
 
 
-std::vector<double> CalCircle::getPoints() const
+std::vector<float> CalCircle::getPoints() const
 {
     return points;
 }
 
-void CalCircle::setPoints(const std::vector<double> &newPoints)
+void CalCircle::setPoints(const std::vector<float> &newPoints)
 {
     points = newPoints;
 }
 
-void CalCircle::addPoints(double newPoint)
+void CalCircle::addPoints(float newPoint)
 {
     points.push_back(newPoint);
 }
 
 //return the vector that has already add N items in
-std::vector<double> CalCircle::addNPointsEvenly(int N)
+std::vector<float> CalCircle::addNPointsEvenly(int N)
 {
-    std::vector<double> newPoints;
-    double angleIncrement = 2 * PI / N;
-    double startAngle = -PI;
-    double endAngle = PI - angleIncrement;
+    std::vector<float> newPoints;
+    float angleIncrement = 2 * PI / N;
+    float startAngle = -PI;
+    float endAngle = PI - angleIncrement;
     if (!points.empty())
     {
         // if there are already some points in the circle,
@@ -37,7 +37,7 @@ std::vector<double> CalCircle::addNPointsEvenly(int N)
     }
     for (int i = 0; i < N; ++i)
     {
-        double angle = startAngle + i * angleIncrement;
+        float angle = startAngle + i * angleIncrement;
         if (angle > PI)
             angle -= 2 * PI;
         else if (angle < -PI)
@@ -52,24 +52,24 @@ std::vector<double> CalCircle::addNPointsEvenly(int N)
     return newPoints;
 }
 
-double CalCircle::getX() const
+float CalCircle::getX() const
 {
     return x;
 }
 
-double CalCircle::getY() const
+float CalCircle::getY() const
 {
     return y;
 }
 
-double CalCircle::getR() const
+float CalCircle::getR() const
 {
     return r;
 }
 
 Point CalCircle::findFirstPoint() const
 {
-    double arctan = this->points.front();
+    float arctan = this->points.front();
     Point point {cos(arctan), sin(arctan)};
     return point;
 }
@@ -79,15 +79,15 @@ std::vector<Point> CalCircle::getPointsbyPoint() const
     std::vector<Point> circlePoints;
     for (const auto& angle : points)
     {
-        double _x = this->x + r * std::cos(angle);
-        double _y = this->y + r * std::sin(angle);
+        float _x = this->x + r * std::cos(angle);
+        float _y = this->y + r * std::sin(angle);
         circlePoints.emplace_back(Point{_x, _y});
     }
     return circlePoints;
 }
 
 
-CalCircle::CalCircle(double x,double y,double r)
+CalCircle::CalCircle(float x,float y,float r)
 {
     this->x = x;
     this->y = y;

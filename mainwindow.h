@@ -60,17 +60,20 @@ private:
     PaintWidget *paintWidget = nullptr;
     BoundCondition *bound = nullptr;
     Job *job = nullptr;
-    QLabel *_label = nullptr;
+    QLabel *mousePosLabel = nullptr;
+
     int previousIndex = 0;
-    double density = NULL;
-    double e_modulus = NULL;;
-    double poisson = NULL;;
+    float density = 0;
+    float e_modulus = 0;;
+    float poisson = 0;;
     std::vector<CalCircle> circlePointVector;   //to store circle
     std::vector<CalPoly> polyPointVector;       //to store line&rect
+
+    void onMouseMoved();
+
     bool isPointOnLine(Point start, Point end, Point point);
     void writeToMeshFile();
     void writeMaterial(QString inFile);
-    void mouseMoveEvent(QMouseEvent *event);
     void showFinalChart(QString outFile);
     /**
      * 1----Fix

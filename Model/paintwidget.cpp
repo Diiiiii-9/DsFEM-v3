@@ -24,16 +24,10 @@ void PaintWidget::paintEvent(QPaintEvent *event)
     painter.setBrush(Qt::transparent);
 
     // 依次绘制shapeList里的图形
-    // 可以这么写
     foreach(Shape * shape, shapeList) {
         shape->paint(painter);
     }
-    // 也可以这么写
-//    QList<Shape*>::const_iterator i = shapeList.begin();
-//    while (i != shapeList.end()) {
-//        (*i)->paint(painter);
-//        ++i;
-//    }
+
 }
 
 void PaintWidget::mousePressEvent(QMouseEvent *event)
@@ -82,9 +76,6 @@ void PaintWidget::undo()
 void PaintWidget::clearAll()
 {
     shapeList.clear();
-//    下边的三种方法都可以
-//    repaint();
-//    repaint(0, 0, size().width(), size().height());
     update();
 }
 
