@@ -947,6 +947,40 @@ QColor getColorForMisesStress(float misesStress, float minMisesStress, float max
 }
 
 
+void MainWindow::chartClicked(const QPointF &point)
+{
+    // Find the chart that was clicked
+    QChartView *chartView = qobject_cast<QChartView *>(sender());
+    QChart *chart = chartView->chart();
+
+    // Convert the mouse click point to chart coordinates
+    QPointF chartPoint = chartView->mapToValue(point, chart);
+
+    // Iterate over all the series in the chart to find the clicked QAreaSeries
+    QList<QAbstractSeries *> seriesList = chart->series();
+    for (int i = 0; i < seriesList.size(); i++) {
+        QAbstractSeries *series = seriesList.at(i);
+        if (series->type() == QAbstractSeries::SeriesTypeArea) {
+            QAreaSeries *areaSeries = qobject_cast<QAreaSeries *>(series);
+            QVector<QPointF> upperSeriesPoints = areaSeries->upperSeries()->pointsVector();
+            QVector<QPointF> lowerSeriesPoints = areaSeries->lowerSeries()->pointsVector();
+            QPolygonF polygon;
+            polygon.reserve(upperSeriesPoints.size() + lowerSeriesPoints.size());
+            polygon += upperSeriesPoints;
+            polygon += lowerSeriesPoints;
+            if (polygon.containsPoint(chartPoint, Qt::OddEvenFill)) {
+                // The clicked point is inside the polygon of the QAreaSeries
+                int index = i; // index of the clicked QAreaSeries in the chart
+                // do something with the clicked QAreaSeries
+                break;
+            }
+        }
+    }
+}
+
+
+
+
 void MainWindow::showFinalChart(QString outFile)
 {
     // Open file
@@ -996,50 +1030,57 @@ void MainWindow::showFinalChart(QString outFile)
 
     //********************************* read finish ************************************//
 
+    QChart *noDisChart = new QChart();
+    QChart *disChart = new QChart();
 
-
-
-
-    QChart *chart = new QChart();
 
     // Loop through the triangles and create a QPolygonF object for each triangle, with the points
     // of the triangle as vertices. Set the fill color of the polygon based on the stress value.
 
     for (int i = 0; i < tris.size(); i++) {
         QLineSeries *series = new QLineSeries();
+        QLineSeries *disSeries = new QLineSeries();
         QLineSeries *series_zero = new QLineSeries();
         //QPolygonF triangle;
         for (int j = 0; j < 3; j++) {
             QPointF node = nodes[tris[i][j]];
+            QPointF disNode = nodesDisplace[tris[i][j]];
             *series << node;
+            *disSeries << disNode;
         }
         QColor color = getColorForMisesStress(misesStress[i], minMisesStress, maxMisesStress);
 
         QAreaSeries *seriesArea = new QAreaSeries(series, series_zero);
-        seriesArea->setName(QString::number(misesStress[i]));
+        QAreaSeries *disSeriesArea = new QAreaSeries(disSeries, series_zero);
+
+//        seriesArea->setName(QString::number(misesStress[i]));
         QPen pen(Qt::black);
         pen.setWidth(1);
         seriesArea->setPen(pen);
+        disSeriesArea->setPen(pen);
 
         seriesArea->setColor(color);
-        chart->addSeries(seriesArea);
+        noDisChart->addSeries(seriesArea);
+
+        disSeriesArea->setColor(color);
+        disChart->addSeries(disSeriesArea);
     }
 
-    chart->setTitle("Von Mises Stress");
-    chart->legend()->hide();
-    chart->createDefaultAxes();
+    noDisChart->setTitle("Von Mises Stress without displacement");
+    noDisChart->legend()->hide();
+    noDisChart->createDefaultAxes();
 
-    // Delete the previous view if it exists
-    if (visChartView != nullptr)
-    {
-        delete visChartView;
-        visChartView = nullptr;
-    }
+    disChart->setTitle("Von Mises Stress with displacement");
+    disChart->legend()->hide();
+    disChart->createDefaultAxes();
 
-    visChartView = new QChartView(chart);
-    visChartView->setRenderHint(QPainter::Antialiasing);
+    // Create two QChartViews and add them to a QHBoxLayout
+    QChartView *noDisView = new QChartView(noDisChart);
+    QChartView *disView = new QChartView(disChart);
 
-    ui->horizontalLayout_Vis->addWidget(visChartView);
+    QSplitter *splitter = new QSplitter(Qt::Horizontal);
+    splitter->addWidget(noDisView);
+    splitter->addWidget(disView);
 
 
     //********************************** Output Setting start **********************************//
@@ -1047,20 +1088,15 @@ void MainWindow::showFinalChart(QString outFile)
     ui->comboBox_visSet->addItem("No displacement");
     ui->comboBox_visSet->addItem("With displacement");
 
-    connect(ui->comboBox_visSet, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int index){
-        if(index == 0) {
-            // User selected "No displacement"
-            qDebug() << "No displacement";
-
-
-        } else if(index == 1) {
-            // User selected "With displacement"
-            qDebug() << "With displacement";
-
-
+    connect(ui->comboBox_visSet, QOverload<int>::of(&QComboBox::currentIndexChanged), [=](int index) {
+        if (index == 0) {
+            noDisView->show();
+            disView->hide();
+        } else if (index == 1) {
+            disView->show();
+            noDisView->hide();
         }
     });
-
 
     //********************************** Output Setting end **********************************//
 
@@ -1094,5 +1130,13 @@ void MainWindow::showFinalChart(QString outFile)
     verticalLayout_label->addWidget(colorBar);
     verticalLayout_label->addWidget(max);
 
-    ui->horizontalLayout_Vis->addLayout(verticalLayout_label);
+    // Create a widget and set the layout as its layout
+    QWidget* labelWidget = new QWidget();
+    labelWidget->setLayout(verticalLayout_label);
+
+    // Add the widget to the splitter
+    splitter->addWidget(labelWidget);
+
+    ui->verticalLayout_Vis->addWidget(splitter);
+
 }

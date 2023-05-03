@@ -87,7 +87,7 @@ private:
     QGraphicsScene *meshScene = nullptr;
     QGraphicsView *meshView = nullptr;
     ChartView *jobView = nullptr;
-    QChartView *visChartView = nullptr;
+    //QChartView *visChartView = nullptr;
 };
 
 

@@ -116,6 +116,13 @@ int Job::getNodesCount() const
 
 void Job::job_writeToFile(const char* inFile, const char* outFile)
 {
+    // Clear the container before use again
+    nodesX = Eigen::VectorXf();
+    nodesY = Eigen::VectorXf();
+    loads = Eigen::VectorXf();
+
+    elements.clear();
+    constraints.clear();
 
     std::ifstream infile(inFile);
     std::ofstream outfile(outFile);

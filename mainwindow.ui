@@ -53,8 +53,8 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>127</width>
-               <height>341</height>
+               <width>105</width>
+               <height>384</height>
               </rect>
              </property>
              <property name="sizePolicy">
@@ -151,8 +151,8 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>108</width>
-               <height>341</height>
+               <width>102</width>
+               <height>384</height>
               </rect>
              </property>
              <attribute name="label">
@@ -323,8 +323,8 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>102</width>
-               <height>341</height>
+               <width>83</width>
+               <height>384</height>
               </rect>
              </property>
              <attribute name="label">
@@ -402,8 +402,8 @@
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>133</width>
-               <height>112</height>
+               <width>113</width>
+               <height>94</height>
               </rect>
              </property>
              <attribute name="label">
@@ -516,11 +516,7 @@
          </layout>
         </item>
         <item>
-         <layout class="QVBoxLayout" name="verticalLayout_Vis">
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_Vis"/>
-          </item>
-         </layout>
+         <layout class="QVBoxLayout" name="verticalLayout_Vis"/>
         </item>
        </layout>
       </widget>
@@ -558,7 +554,7 @@
      <x>0</x>
      <y>0</y>
      <width>1000</width>
-     <height>28</height>
+     <height>25</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">
