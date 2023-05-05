@@ -50,6 +50,7 @@ BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
         {
             HorizonConstraint *newBound = new HorizonConstraint();
             newBound->writeBound(index);
+            QMessageBox::information(nullptr, "Horizon Constraint Set", "HorizonConstraint has been set for index " + QString::number(index) + ".");
 
 //            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::yellow);
 //            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
@@ -60,6 +61,8 @@ BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
         {
             VerticalConstraint *newBound = new VerticalConstraint();
             newBound->writeBound(index);
+            QMessageBox::information(nullptr, "Vertical Constraint Set", "VerticalConstraint has been set for index " + QString::number(index) + ".");
+
 
 //            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::blue);
 //            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
@@ -70,6 +73,8 @@ BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
         {
             FixedConstraints *newBound = new FixedConstraints();
             newBound->writeBound(index);
+            QMessageBox::information(nullptr, "Fixed Constraint Set", "FixedConstraint has been set for index " + QString::number(index) + ".");
+
 
 //            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::red);
 //            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
@@ -80,6 +85,8 @@ BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
         {
             PointForce *newBound = new PointForce();
             newBound->writeBound(index);
+            QMessageBox::information(nullptr, "Point Force Set", "PointForce has been set for index " + QString::number(index) + ".");
+
 
 //            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::green);
 //            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
@@ -88,6 +95,7 @@ BoundCondition::BoundCondition(QWidget* parent) : QObject(parent)
         }
         case 5:
         {
+
 //            m_selectedPointConfig[QXYSeries::PointConfiguration::Color] = QVariant::fromValue(Qt::green);
 //            nodeSeries->setPointConfiguration(m_selectedPointIndex, m_selectedPointConfig);
 

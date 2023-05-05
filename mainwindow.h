@@ -54,6 +54,8 @@ private slots:
     void on_tabWidget_currentChanged(int index);
     void on_pushButton_job_clicked();
 
+    void on_pushButton_selectPoint_clicked();
+
 private:
 
     Ui::MainWindow *ui;
@@ -88,6 +90,11 @@ private:
     QGraphicsView *meshView = nullptr;
     ChartView *jobView = nullptr;
     //QChartView *visChartView = nullptr;
+
+    QVector<QPointF> nodes;
+    QVector<QVector<int>> tris;
+    QVector<QPointF> nodesDisplace;
+    QVector<float> misesStress;
 };
 
 

@@ -39,6 +39,8 @@ extern "C"
 #include "Job/boundcondition.h"
 #include "Job/job.h"
 
+#include "Vis/pointwidget.h"
+
 //极小值
 #define epsilon 1e-6
 #define PI 3.14159265
@@ -947,40 +949,6 @@ QColor getColorForMisesStress(float misesStress, float minMisesStress, float max
 }
 
 
-void MainWindow::chartClicked(const QPointF &point)
-{
-    // Find the chart that was clicked
-    QChartView *chartView = qobject_cast<QChartView *>(sender());
-    QChart *chart = chartView->chart();
-
-    // Convert the mouse click point to chart coordinates
-    QPointF chartPoint = chartView->mapToValue(point, chart);
-
-    // Iterate over all the series in the chart to find the clicked QAreaSeries
-    QList<QAbstractSeries *> seriesList = chart->series();
-    for (int i = 0; i < seriesList.size(); i++) {
-        QAbstractSeries *series = seriesList.at(i);
-        if (series->type() == QAbstractSeries::SeriesTypeArea) {
-            QAreaSeries *areaSeries = qobject_cast<QAreaSeries *>(series);
-            QVector<QPointF> upperSeriesPoints = areaSeries->upperSeries()->pointsVector();
-            QVector<QPointF> lowerSeriesPoints = areaSeries->lowerSeries()->pointsVector();
-            QPolygonF polygon;
-            polygon.reserve(upperSeriesPoints.size() + lowerSeriesPoints.size());
-            polygon += upperSeriesPoints;
-            polygon += lowerSeriesPoints;
-            if (polygon.containsPoint(chartPoint, Qt::OddEvenFill)) {
-                // The clicked point is inside the polygon of the QAreaSeries
-                int index = i; // index of the clicked QAreaSeries in the chart
-                // do something with the clicked QAreaSeries
-                break;
-            }
-        }
-    }
-}
-
-
-
-
 void MainWindow::showFinalChart(QString outFile)
 {
     // Open file
@@ -997,10 +965,10 @@ void MainWindow::showFinalChart(QString outFile)
     N = bound->getNumNodes();
     T = bound->getNumTriangles();
 
-    QVector<QPointF> nodes = bound->getNodes();
-    QVector<QVector<int>> tris = bound->getTris();
-    QVector<QPointF> nodesDisplace(N);
-    QVector<float> misesStress(T);
+    nodes = bound->getNodes();
+    tris = bound->getTris();
+    nodesDisplace.resize(N);
+    misesStress.resize(T);
 
     for (int i = 0; i < N; i++) {
         float x, y;
@@ -1023,10 +991,6 @@ void MainWindow::showFinalChart(QString outFile)
             maxMisesStress = misesStress[i];
         }
     }
-
-
-    // Store all data
-    //QVector<Triangle> triangles = calculateTriangles(nodesDisplace, tris, misesStress);
 
     //********************************* read finish ************************************//
 
@@ -1053,7 +1017,6 @@ void MainWindow::showFinalChart(QString outFile)
         QAreaSeries *seriesArea = new QAreaSeries(series, series_zero);
         QAreaSeries *disSeriesArea = new QAreaSeries(disSeries, series_zero);
 
-//        seriesArea->setName(QString::number(misesStress[i]));
         QPen pen(Qt::black);
         pen.setWidth(1);
         seriesArea->setPen(pen);
@@ -1121,7 +1084,6 @@ void MainWindow::showFinalChart(QString outFile)
     QPalette palette;
     palette.setBrush(QPalette::Window, gradient);
     colorBar->setPalette(palette);
-    //colorBar->show();
 
     QLabel* min = new QLabel("MIN:" + QString::number(minMisesStress));
     QLabel* max = new QLabel("MAX:" + QString::number(maxMisesStress));
@@ -1140,3 +1102,16 @@ void MainWindow::showFinalChart(QString outFile)
     ui->verticalLayout_Vis->addWidget(splitter);
 
 }
+
+void MainWindow::on_pushButton_selectPoint_clicked()
+{
+    // Create PointWidget instance
+    auto pointWidget = new PointWidget(this);
+
+    // Set mesh data for PointWidget
+    pointWidget->setMeshData(nodes, nodesDisplace, tris);
+
+    // Show PointWidget
+    pointWidget->show();
+}
+

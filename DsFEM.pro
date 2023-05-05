@@ -40,6 +40,7 @@ SOURCES += \
     Model/paintwidget.cpp \
     Model/rect.cpp \
     Model/shape.cpp \
+    Vis/pointwidget.cpp \
     main.cpp \
     mainwindow.cpp
 
@@ -75,6 +76,7 @@ HEADERS += \
     Model/paintwidget.h \
     Model/rect.h \
     Model/shape.h \
+    Vis/pointwidget.h \
     header.h \
     mainwindow.h
 
