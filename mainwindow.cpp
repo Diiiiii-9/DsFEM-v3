@@ -522,8 +522,6 @@ void MainWindow::on_pushButton_nodeSetting_clicked()
 
             bool findShape = false;
 
-
-
             // 1. If Circle
             for(itCircle = circlePointVector.begin(); itCircle < circlePointVector.end() && !findShape; itCircle++)
             {
@@ -533,26 +531,7 @@ void MainWindow::on_pushButton_nodeSetting_clicked()
                 if(abs(itCircle->getR() - length) < epsilon)
                 {
                     //add points to the list
-                    float tan = (itCircle->getX()-itPoint->x) / (itCircle->getY()-itPoint->y);
-                    float arctan;
-                    if(itPoint->x - itCircle->getX() == 0)
-                    {
-                        if(itPoint->y - itCircle->getY() > 0)
-                            arctan = PI/2;
-                        else
-                            arctan = -PI/2;
-                    }
-                    else if(itPoint->x - itCircle->getX() > 0)
-                        arctan = atan(tan);
-                    else
-                    {
-                        if(itPoint->y - itCircle->getY() > 0)
-                            arctan = PI + atan(tan);
-                        else
-                            arctan = -PI + atan(tan);
-
-                    }
-
+                    float arctan = std::atan2(itPoint->x - itCircle->getX(), itPoint->y - itCircle->getY());
                     itCircle->addPoints(arctan);
                     findShape = true;
                 }
